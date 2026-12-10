@@ -1014,7 +1014,7 @@ $('adhkar-panel').addEventListener('click', e => { if(e.target===$('adhkar-panel
 $('nav-routine').addEventListener('click', () => { const h=new Date().getHours();$('routine-title').textContent=h<15?'Morgen-Adhkar (as-Sabah)':'Abend-Adhkar (al-Masa)';const data=load(),grp=h<15?'sabah':'masa',rl=$('routine-list'),items=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const g=document.createElement('div');g.className='rec-group';items.forEach(t=>g.appendChild(makeRec(t)));rl.appendChild(g);$('routine-panel').classList.add('open'); });
 $('routine-close').addEventListener('click', () => $('routine-panel').classList.remove('open'));
 $('routine-panel').addEventListener('click', e => { if(e.target===$('routine-panel')) $('routine-panel').classList.remove('open'); });
-$('city-row').addEventListener('click', () => {
+if($('city-row')) $('city-row').addEventListener('click', () => {
   const el = $('city-name'); if (!el || el.tagName === 'INPUT') return;
   const cur = el.textContent;
   const inp = document.createElement('input'); inp.className='city-edit'; inp.value=cur; inp.id='city-name';
