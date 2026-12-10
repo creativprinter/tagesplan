@@ -84,7 +84,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 }
 
 .task { position: relative; overflow: hidden; border-radius: var(--radius); margin-bottom: 10px; animation: slideIn 0.3s ease; }
-@keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slideOut { from { opacity:1; transform:translateX(0); max-height:80px; margin-bottom:8px; } to { opacity:0; transform:translateX(-100%); max-height:0; margin-bottom:0; } }
 .task.removing { animation: slideOut 0.3s ease forwards; pointer-events: none; }
 
@@ -441,7 +441,31 @@ const IMAM_QUOTES = [
   {t:'Die staerksten Menschen sind jene, die ihre Nafs beherrschen.',i:'Imam Ahmad ibn Hanbal'},
   {t:'Ein Tag ohne Dhikr ist ein verlorener Tag.',i:'Imam Ahmad ibn Hanbal'},
   {t:'Vertraue auf Allah und fuerchte niemanden ausser Ihm.',i:'Imam Ahmad ibn Hanbal'},
-  {t:'Wer fuer Allah geduldig ist, wird niemals enttaeuscht.',i:'Imam Ahmad ibn Hanbal'}
+  {t:'Wer fuer Allah geduldig ist, wird niemals enttaeuscht.',i:'Imam Ahmad ibn Hanbal'},
+  {t:'Das Herz wird krank wie der Koerper — und sein Heilmittel ist die Reue.',i:'Imam Ibn al-Qayyim'},
+  {t:'Vergeude deine Zeit nicht — denn sie ist das Wertvollste, was du hast.',i:'Imam Ibn al-Qayyim'},
+  {t:'Wer Allah in guten Zeiten kennt, den kennt Allah in schweren Zeiten.',i:'Imam Ibn al-Qayyim'},
+  {t:'Das Paradies ist umgeben von Muehen, das Feuer von Begierden.',i:'Imam Ibn al-Qayyim'},
+  {t:'In der Erinnerung an Allah findet das Herz Ruhe.',i:'Imam Ibn al-Qayyim'},
+  {t:'Deine wahre Heimat ist nicht diese Welt — arbeite fuer die naechste.',i:'Imam Ibn al-Qayyim'},
+  {t:'Wer aufrichtig zu Allah ist, dem genuegt Allah.',i:'Imam Ibn al-Qayyim'},
+  {t:'Das Wissen traegt Fruechte erst durch das Handeln.',i:'Imam Al-Ghazali'},
+  {t:'Reinige dein Herz, bevor du deinen Koerper reinigst.',i:'Imam Al-Ghazali'},
+  {t:'Die groesste Schwaeche ist die Angst vor den Menschen statt vor Allah.',i:'Imam Al-Ghazali'},
+  {t:'Wer sich selbst kennt, kennt seinen Herrn.',i:'Imam Al-Ghazali'},
+  {t:'Die Dunya ist eine Bruecke — ueberquere sie, aber baue kein Haus darauf.',i:'Imam Al-Ghazali'},
+  {t:'Jede Nacht stirbst du und jeden Morgen wirst du neu geboren — also nutze den Tag.',i:'Imam Al-Ghazali'},
+  {t:'Sei nicht traurig ueber das, was vergangen ist, und fuerchte nicht, was kommen wird.',i:'Imam Al-Ghazali'},
+  {t:'Wer schweigt, ist sicher — und wer spricht, traegt Verantwortung.',i:'Imam An-Nawawi'},
+  {t:'Halte deine Zunge zurueck und beschaeftige dich mit Dhikr.',i:'Imam An-Nawawi'},
+  {t:'Das beste Gebet ist das, in dem du dein Herz anwesend machst.',i:'Imam An-Nawawi'},
+  {t:'Behandle die Menschen so, wie du von Allah behandelt werden moechtest.',i:'Imam An-Nawawi'},
+  {t:'Suche das Wissen von der Wiege bis zum Grab.',i:'Imam An-Nawawi'},
+  {t:'Wer an morgen denkt, hat heute schon verloren.',i:'Imam Hassan al-Basri'},
+  {t:'Das Diesseits ist drei Tage: gestern, heute und morgen — und morgen gehoert dir nicht.',i:'Imam Hassan al-Basri'},
+  {t:'Sei in dieser Welt wie ein Fremder oder ein Reisender.',i:'Imam Hassan al-Basri'},
+  {t:'Das Herz des Glaeubigen liegt zwischen Hoffnung und Furcht.',i:'Imam Hassan al-Basri'},
+  {t:'Verlass dich nicht auf morgen — denn du weisst nicht, was morgen bringt.',i:'Imam Hassan al-Basri'}
 ];
 let prayerTimes = {};
 const CITY_KEY = 'tagesplan_city';
@@ -588,9 +612,10 @@ const repeatSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 function render() {
   const data = load();
-  const hj=hijriParts();
-  const info=hijriMonthInfo(hj.monthNum);
-  $('hijri-line').textContent=hj.day+'. '+hj.month+' '+hj.year+(info?' — '+info:'');
+  const now2=new Date();
+  const tage=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  const monate=['Januar','Februar','Maerz','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  $('hijri-line').textContent=tage[now2.getDay()]+', '+now2.getDate()+'. '+monate[now2.getMonth()]+' '+now2.getFullYear();
   updateProgress(data.tasks.filter(t=>t.group!=='sabah'&&t.group!=='masa'));
   let tasks = data.tasks;
   if (filter==='open') tasks = tasks.filter(t => !t.done);
@@ -803,8 +828,8 @@ function setActiveTab() { document.querySelectorAll('.bar-btn:not(.danger)').for
 
 $('add-btn').addEventListener('click',()=>{addTask(input.value);input.value='';input.focus();});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTask(input.value);input.value='';}});
-$('tab-open').addEventListener('click',()=>{filter='open';setActiveTab();render();});
-$('tab-done').addEventListener('click',()=>{filter='done';setActiveTab();render();});
+$('tab-open').addEventListener('click',()=>{filter='open';setActiveTab();listEl.innerHTML='';render();});
+$('tab-done').addEventListener('click',()=>{filter='done';setActiveTab();listEl.innerHTML='';render();});
 clearBtn.addEventListener('click',clearDone);
 
 render();
@@ -890,16 +915,17 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = Date.now();
+  const APP_VERSION = '20261210v5';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
-  if(!stored){localStorage.setItem(VER_KEY, APP_VERSION);return;}
+  localStorage.setItem(VER_KEY, APP_VERSION);
+  if(stored && stored !== APP_VERSION){ location.reload(); return; }
   setTimeout(()=>{
     fetch(location.href+'?_t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(html=>{
-      const m=html.match(/APP_VERSION\s*=\s*(\d+)/);
-      if(m&&m[1]!==stored){localStorage.setItem(VER_KEY,m[1]);location.reload();}
+      const m=html.match(/APP_VERSION\s*=\s*'([^']+)'/);
+      if(m&&m[1]!==APP_VERSION){localStorage.setItem(VER_KEY,m[1]);location.reload();}
     }).catch(()=>{});
-  },2000);
+  },3000);
 })();
 </script>
 </body>
