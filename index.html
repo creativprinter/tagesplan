@@ -1091,17 +1091,16 @@ cloudInit();
     const t=params.get('token');
     const stored=localStorage.getItem('tagesplan_pending_email');
     if(stored){
-      (async()=>{
-        const buf=new TextEncoder().encode(stored.toLowerCase().trim());
-        const h=await crypto.subtle.digest('SHA-256',buf);
+      const buf=new TextEncoder().encode(stored.toLowerCase().trim());
+      crypto.subtle.digest('SHA-256',buf).then(h=>{
         const hash=Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
         if(t===hash){
           localStorage.setItem(GATE_KEY,'granted');
           localStorage.removeItem('tagesplan_pending_email');
-          history.replaceState(null,'',location.pathname);
-          return;
+          window.location.href=BASE_URL;
         }
-      })();
+      });
+      return;
     }
   }
   if(localStorage.getItem(GATE_KEY)==='granted') return;
