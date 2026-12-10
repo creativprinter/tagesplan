@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0f0e">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f0f0e'/%3E%3Cline x1='256' y1='110' x2='256' y2='400' stroke='%234ade80' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f0f0e'/%3E%3Cline x1='256' y1='110' x2='256' y2='400' stroke='%234ade80' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Tagesplan</title>
+<meta name="claude:search" content="A dark mobile daily planner and to-do list. Add tasks, tick them off, set reminders and watch a progress ring fill. Includes a compact list of recurring daily items with a counter. Similar to a habit tracker or checklist app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0e;
+  --bg-card: #1a1918;
+  --bg-input: #1a1918;
+  --text: #f0ece6;
+  --text-secondary: #7a756e;
+  --text-muted: #4a4640;
+  --accent: #4ade80;
+  --accent-dim: rgba(74,222,128,0.12);
+  --accent-glow: rgba(74,222,128,0.25);
+  --border: #2a2826;
+  --done-text: #4a4640;
+  --danger: #ef4444;
+  --danger-bg: rgba(239,68,68,0.15);
+  --warn: #facc15;
+  --warn-dim: rgba(250,204,21,0.12);
+  --radius: 16px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; background: var(--bg); overflow: hidden; }
+body {
+  height: 100%; background: var(--bg); color: var(--text); display: flex; flex-direction: column;
+  max-width: 480px; margin: 0 auto; overflow: hidden; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header { padding: calc(env(safe-area-inset-top, 20px) + 10px) 24px 0; flex-shrink: 0; }
+.title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.title-left { display: flex; flex-direction: column; }
+h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1; }
+.hijri-line { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-top: 3px; }
+.app-logo { flex-shrink: 0; border-radius: 8px; }
+
+.progress-wrap { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
+.progress-ring { transform: rotate(-90deg); width: 52px; height: 52px; }
+.progress-ring-bg { fill: none; stroke: var(--border); stroke-width: 4; }
+.progress-ring-fill { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; filter: drop-shadow(0 0 4px var(--accent-glow)); }
+.progress-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--accent); }
+
+.input-area { padding: 0 24px 14px; flex-shrink: 0; }
+.input-row { display: flex; gap: 10px; }
+.input-row input[type="text"] {
+  flex: 1; min-width: 0; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-input); color: var(--text); font: inherit; font-size: 15px; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-row input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.input-row input[type="text"]::placeholder { color: var(--text-muted); }
+
+.add-btn {
+  width: 44px; height: 44px; border: none; border-radius: var(--radius); background: var(--accent); color: #000;
+  font-size: 22px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: transform 0.15s;
+}
+.add-btn:active { transform: scale(0.92); }
+
+.list-area { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 24px; -webkit-overflow-scrolling: touch; }
+
+.section-label {
+  font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;
+  letter-spacing: 0.08em; padding: 20px 0 10px; position: sticky; top: 0; background: var(--bg); z-index: 2;
+}
+
+.task { position: relative; overflow: hidden; border-radius: var(--radius); margin-bottom: 10px; animation: slideIn 0.3s ease; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideOut { from { opacity:1; transform:translateX(0); max-height:80px; margin-bottom:8px; } to { opacity:0; transform:translateX(-100%); max-height:0; margin-bottom:0; } }
+.task.removing { animation: slideOut 0.3s ease forwards; pointer-events: none; }
+
+.task-delete-bg {
+  position: absolute; inset: 0; background: var(--danger); display: flex; align-items: center;
+  justify-content: flex-end; padding-right: 20px; border-radius: var(--radius);
+}
+.task-delete-bg svg { width: 22px; height: 22px; stroke: #fff; opacity: 0.9; }
+
+.task-inner {
+  position: relative; display: flex; align-items: center; gap: 14px; padding: 16px;
+  background: var(--bg-card); border-radius: var(--radius); transition: transform 0.15s ease; z-index: 1; touch-action: pan-y;
+}
+.task.done .task-inner { opacity: 0.5; }
+
+.checkbox {
+  flex-shrink: 0; width: 26px; height: 26px; border: 2px solid var(--text-muted); border-radius: 50%;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+}
+.checkbox:active { transform: scale(0.85); }
+.task.done .checkbox { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.task.done .checkbox::after { content:''; width:6px; height:10px; border: solid #000; border-width:0 2.5px 2.5px 0; transform: rotate(45deg) translate(-1px,-1px); }
+
+.task-content { flex: 1; min-width: 0; }
+.task-text { font-size: 16px; font-weight: 500; line-height: 1.35; word-break: break-word; }
+.task.done .task-text { text-decoration: line-through; color: var(--done-text); font-weight: 400; }
+
+.task-sub { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.task-sub.recurring-tag { color: #818cf8; }
+.task-sub svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+.task-reminder-info { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 12px; color: var(--warn); font-weight: 500; }
+.task-reminder-info svg { width: 12px; height: 12px; stroke: var(--warn); flex-shrink: 0; }
+.task-reminder-info.fired { color: var(--danger); }
+.task-reminder-info.fired svg { stroke: var(--danger); }
+
+/* Counter */
+.counter-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.counter-btn {
+  width: 36px; height: 36px; border: none; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700;
+  transition: transform 0.1s; -webkit-tap-highlight-color: transparent;
+}
+.counter-btn:active { transform: scale(0.85); }
+.counter-btn.minus { background: var(--border); color: var(--text-secondary); }
+.counter-btn.plus { background: var(--accent-dim); color: var(--accent); }
+.counter-val { font-size: 14px; font-weight: 700; min-width: 50px; text-align: center; color: var(--accent); }
+
+.rec-group { background: var(--bg-card); border-radius: var(--radius); padding: 0 18px; margin-bottom: 10px; }
+.rec { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.rec:last-child { border-bottom: none; }
+.rec .checkbox { width: 22px; height: 22px; }
+.rec-text { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; }
+.rec.done .rec-text { text-decoration: line-through; color: var(--done-text); font-weight: 400; }
+.rec.done .checkbox { background: var(--accent); border-color: var(--accent); }
+.rec.done .checkbox::after { content:''; width:5px; height:9px; border: solid #000; border-width:0 2px 2px 0; transform: rotate(45deg) translate(-1px,-1px); }
+.rec-count { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rec .counter-btn { width: 30px; height: 30px; font-size: 16px; }
+
+.reminder-btn {
+  flex-shrink: 0; width: 32px; height: 32px; border: none; background: none; cursor: pointer;
+  border-radius: 8px; display: flex; align-items: center; justify-content: center; opacity: 0.35; transition: all 0.15s;
+}
+.reminder-btn:active { transform: scale(0.9); }
+.reminder-btn:hover, .reminder-btn.has-reminder { opacity: 1; }
+.reminder-btn.has-reminder { background: var(--warn-dim); }
+.reminder-btn svg { width: 18px; height: 18px; stroke: var(--text-secondary); fill: none; }
+.reminder-btn.has-reminder svg { stroke: var(--warn); }
+
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100;
+  align-items: flex-end; justify-content: center; backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  width: 100%; max-width: 480px; background: var(--bg-card); border-radius: 20px 20px 0 0;
+  padding: 24px 24px calc(env(safe-area-inset-bottom, 16px) + 16px); animation: modalSlideUp 0.25s ease;
+}
+@keyframes modalSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.modal-task-name { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.time-picker-row { display: flex; gap: 12px; margin-bottom: 20px; }
+.time-picker-row input[type="time"] {
+  flex: 1; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); color: var(--text); font: inherit; font-size: 18px; outline: none; -webkit-appearance: none;
+}
+.time-picker-row input[type="time"]:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 10px; }
+.modal-btn {
+  flex: 1; padding: 14px; border: none; border-radius: var(--radius); font: inherit; font-size: 15px;
+  font-weight: 600; cursor: pointer; transition: transform 0.15s;
+}
+.modal-btn:active { transform: scale(0.96); }
+.modal-btn.primary { background: var(--accent); color: #000; }
+.modal-btn.secondary { background: var(--border); color: var(--text-secondary); }
+.modal-btn.danger-btn { background: var(--danger-bg); color: var(--danger); }
+
+.toast {
+  display: none; position: fixed; top: calc(env(safe-area-inset-top, 12px) + 12px); left: 20px; right: 20px;
+  max-width: 440px; margin: 0 auto; background: var(--bg-card); border: 1.5px solid var(--warn);
+  border-radius: var(--radius); padding: 16px 18px; z-index: 200; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  animation: toastIn 0.3s ease;
+}
+.toast.show { display: block; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+.toast-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.toast-header svg { width: 18px; height: 18px; stroke: var(--warn); flex-shrink: 0; }
+.toast-title { font-size: 14px; font-weight: 700; color: var(--warn); }
+.toast-body { font-size: 15px; font-weight: 500; }
+.toast-close { position: absolute; top: 12px; right: 14px; border: none; background: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 4px; }
+
+.bottom-bar {
+  flex-shrink: 0; padding: 6px 24px calc(env(safe-area-inset-bottom, 2px) + 2px);
+  display: flex; justify-content: center; gap: 12px;
+}
+.bar-btn {
+  padding: 8px 18px; border: 1.5px solid var(--border); border-radius: 100px; background: none;
+  color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+}
+.bar-btn:active { transform: scale(0.95); }
+.bar-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.bar-btn.danger { border-color: transparent; color: var(--danger); }
+.bar-btn.danger:active { background: var(--danger-bg); }
+.bar-btn.hidden { display: none; }
+
+.empty { text-align: center; padding: 0 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+.empty-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.empty-sub { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.prayer-time { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; margin-left: auto; padding-left: 8px; }
+.rec.next-prayer .rec-text { color: var(--accent); }
+.rec.next-prayer .prayer-time { color: var(--accent); font-weight: 600; }
+.city-row { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+.city-row svg { width: 11px; height: 11px; stroke: currentColor; flex-shrink: 0; }
+.city-row:active { color: var(--text-secondary); }
+.city-edit { padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font: inherit; font-size: 13px; outline: none; width: 120px; }
+.city-edit:focus { border-color: var(--accent); }
+.section-label.adhkar-lbl { color: #818cf8; }
+.nav-fabs { position: fixed; bottom: calc(env(safe-area-inset-bottom, 8px) + 42px); right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
+.nav-fab { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.4); transition: transform 0.15s; -webkit-tap-highlight-color: transparent; }
+.nav-fab:active { transform: scale(0.88); }
+.nav-fab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-fab.adhkar-fab svg { stroke: #818cf8; }
+.nav-fab.sabah-fab svg { stroke: #facc15; }
+.nav-fab.times-fab svg { stroke: #60a5fa; }
+.times-row { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--border); }
+.times-row:last-child { border-bottom:none; }
+.times-name { font-size:15px; font-weight:500; }
+.times-val { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--text-secondary); }
+.times-row.next .times-name, .times-row.next .times-val { color:var(--accent); font-weight:700; }
+
+#splash { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.8s ease; }
+#splash.fade-out { opacity: 0; pointer-events: none; }
+.splash-bismillah { font-size: 32px; color: var(--accent); direction: rtl; }
+.splash-sub { font-size: 14px; color: var(--text-secondary); margin-top: 12px; }
+.empty-quote { font-size: 17px; font-weight: 500; line-height: 1.5; color: var(--text); font-style: italic; margin-bottom: 10px; }
+.empty-imam { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-bismillah">بِسْمِ ٱللَّهِ</div>
+  <div class="splash-sub">Im Namen Allahs</div>
+</div>
+
+<div class="header">
+  <div class="title-row">
+    <div class="title-left">
+      <h1>Tagesplan</h1>
+      <div class="hijri-line" id="hijri-line"></div>
+    </div>
+    <div class="progress-wrap" id="progress-wrap">
+      <svg class="progress-ring" viewBox="0 0 52 52">
+        <circle class="progress-ring-bg" cx="26" cy="26" r="22"/>
+        <circle class="progress-ring-fill" id="ring" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"/>
+      </svg>
+      <div class="progress-text" id="progress-text">0%</div>
+    </div>
+  </div>
+</div>
+
+<div class="input-area">
+  <div class="input-row">
+    <input type="text" id="input" placeholder="Was steht an?" enterkeyhint="done" autocomplete="off">
+    <button class="add-btn" id="add-btn">+</button>
+  </div>
+</div>
+
+<div class="list-area" id="list"></div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">Erinnerung</div>
+    <div class="modal-task-name" id="modal-task-name"></div>
+    <div class="time-picker-row">
+      <input type="time" id="reminder-time" value="09:00">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" id="modal-cancel">Abbrechen</button>
+      <button class="modal-btn danger-btn" id="modal-remove" style="display:none">Entfernen</button>
+      <button class="modal-btn primary" id="modal-save">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <button class="toast-close" id="toast-close">&times;</button>
+  <div class="toast-header">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <div class="toast-title">Erinnerung</div>
+  </div>
+  <div class="toast-body" id="toast-body"></div>
+</div>
+
+<div class="nav-fabs">
+  <button class="nav-fab sabah-fab" id="nav-routine" title="Morgen/Abend-Adhkar">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+  </button>
+  <button class="nav-fab" id="nav-prayer" title="Gebete">
+    <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+  <button class="nav-fab times-fab" id="nav-times" title="Gebetszeiten">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+  </button>
+</div>
+
+<div class="modal-overlay" id="prayer-panel">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="modal-title" style="margin-bottom:0">Gebetszeiten</div>
+      <div class="city-row" id="city-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="city-name">Goettingen</span>
+      </div>
+    </div>
+    <div id="prayer-list"></div>
+    <div class="section-label" style="padding:16px 0 10px" id="prayer-adhkar-lbl"></div>
+    <div id="prayer-routine-list"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="modal-btn secondary" id="prayer-close">Schliessen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="adhkar-panel">
+  <div class="modal">
+    <div class="modal-title">Adhkar</div>
+    <div id="adhkar-list" style="margin-bottom:16px"></div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" id="adhkar-close">Schliessen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="times-panel">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="modal-title" style="margin-bottom:0">Gebetszeiten</div>
+      <div class="city-row" style="cursor:default">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="times-city"></span>
+      </div>
+    </div>
+    <div id="times-list"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="modal-btn secondary" id="times-close">Schliessen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="routine-panel">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="modal-title" style="margin-bottom:0" id="routine-title">Morgen-Adhkar</div>
+    </div>
+    <div id="routine-list"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="modal-btn secondary" id="routine-close">Schliessen</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <button class="bar-btn active" id="tab-open">!</button>
+  <button class="bar-btn" id="tab-done">&#10003;</button>
+  <button class="bar-btn danger hidden" id="clear-btn">Loeschen</button>
+</div>
+
+<script>
+const KEY = 'tagesplan_v2';
+
+const $ = id => document.getElementById(id);
+const input = $('input');
+const listEl = $('list');
+const ring = $('ring');
+const progressText = $('progress-text');
+const progressWrap = $('progress-wrap');
+const clearBtn = $('clear-btn');
+const modal = $('modal');
+const toast = $('toast');
+const circumference = 2 * Math.PI * 22;
+let filter = 'open';
+let editingTaskId = null;
+
+ring.style.strokeDasharray = circumference;
+
+let _db=null,_userId=null,_saveTimer=null;
+
+const splashEl = $('splash');
+if (splashEl) { setTimeout(() => { splashEl.classList.add('fade-out'); setTimeout(() => splashEl.remove(), 800); }, 1800); }
+
+const RECURRING = [
+  { text: 'Fajr', recurring: true, group: 'prayer' },
+  { text: 'Dhuhr', recurring: true, group: 'prayer' },
+  { text: 'Asr', recurring: true, group: 'prayer' },
+  { text: 'Maghrib', recurring: true, group: 'prayer' },
+  { text: 'Isha', recurring: true, group: 'prayer' }
+];
+const ADHKAR_ITEMS = [
+  { text: 'Astaghfirullah', recurring: true, counter: 0, target: 1000, group: 'adhkar' },
+  { text: 'SubhanAllah', recurring: true, counter: 0, target: 33, group: 'adhkar' },
+  { text: 'Alhamdulillah', recurring: true, counter: 0, target: 33, group: 'adhkar' },
+  { text: 'Allahu Akbar', recurring: true, counter: 0, target: 34, group: 'adhkar' }
+];
+const SABAH_ADHKAR = [
+  {text:'Ayat al-Kursi',target:1},{text:'Al-Ikhlas',target:3},{text:'Al-Falaq',target:3},{text:'An-Nas',target:3},
+  {text:'Alhamdulillah',target:33},{text:'SubhanAllah',target:33},{text:'Allahu Akbar',target:34},{text:'Astaghfirullah',target:100},{text:'La ilaha illallah',target:10}
+];
+const IMAM_QUOTES = [
+  {t:'Sei geduldig — nach jeder Schwere kommt Erleichterung.',i:'Imam Ash-Shafii'},
+  {t:'Wer seine Zeit nicht mit Gutem fuellt, fuellt sie mit Schlechtem.',i:'Imam Ash-Shafii'},
+  {t:'Zufriedenheit ist ein Schatz, der niemals aufgebraucht wird.',i:'Imam Ash-Shafii'},
+  {t:'Wenn dein Herz dunkel wird, bitte Allah um Vergebung.',i:'Imam Ash-Shafii'},
+  {t:'Wer bescheiden bleibt, den erhoeht Allah.',i:'Imam Ash-Shafii'},
+  {t:'Dein Wert liegt nicht in dem, was du besitzt, sondern in dem, was du gibst.',i:'Imam Ash-Shafii'},
+  {t:'Pruefungen sind ein Zeichen der Liebe Allahs.',i:'Imam Ash-Shafii'},
+  {t:'Wissen ohne Handlung ist wie ein Baum ohne Frucht.',i:'Imam Abu Hanifa'},
+  {t:'Verstehe zuerst, dann urteile — und urteile gerecht.',i:'Imam Abu Hanifa'},
+  {t:'Die beste Tat ist jene, die mit Aufrichtigkeit beginnt.',i:'Imam Abu Hanifa'},
+  {t:'Sei streng mit dir selbst und mild mit den Menschen.',i:'Imam Abu Hanifa'},
+  {t:'Jeder Tag ist eine neue Gelegenheit, Allah naeher zu kommen.',i:'Imam Abu Hanifa'},
+  {t:'Wer seine Fehler erkennt, hat den ersten Schritt zur Besserung getan.',i:'Imam Abu Hanifa'},
+  {t:'Geduld in der Pruefung fuehrt zu Allahs Belohnung.',i:'Imam Abu Hanifa'},
+  {t:'Wissen ist ein Licht, das Allah in das Herz legt.',i:'Imam Malik'},
+  {t:'Wer seinen Morgen mit Gehorsam beginnt, dem wird der Tag erleichtert.',i:'Imam Malik'},
+  {t:'Wenig mit Bestaendigkeit ist besser als viel ohne Ausdauer.',i:'Imam Malik'},
+  {t:'Geduld und Dankbarkeit sind die zwei Fluegel des Glaeubigen.',i:'Imam Malik'},
+  {t:'Sprich nur Gutes oder schweige.',i:'Imam Malik'},
+  {t:'Die beste Reue ist die, nach der du nicht zurueckkehrst.',i:'Imam Malik'},
+  {t:'Halte fest an dem, was dich Allah naeher bringt.',i:'Imam Malik'},
+  {t:'Die Dunya ist nur wenige Tage — sei geduldig, sie vergeht schnell.',i:'Imam Ahmad ibn Hanbal'},
+  {t:'Wer aufrichtig bereut, dem vergibt Allah.',i:'Imam Ahmad ibn Hanbal'},
+  {t:'Halte an der Wahrheit fest, auch wenn alle anderen sie verlassen.',i:'Imam Ahmad ibn Hanbal'},
+  {t:'Die staerksten Menschen sind jene, die ihre Nafs beherrschen.',i:'Imam Ahmad ibn Hanbal'},
+  {t:'Ein Tag ohne Dhikr ist ein verlorener Tag.',i:'Imam Ahmad ibn Hanbal'},
+  {t:'Vertraue auf Allah und fuerchte niemanden ausser Ihm.',i:'Imam Ahmad ibn Hanbal'},
+  {t:'Wer fuer Allah geduldig ist, wird niemals enttaeuscht.',i:'Imam Ahmad ibn Hanbal'}
+];
+let prayerTimes = {};
+const CITY_KEY = 'tagesplan_city';
+const CITIES = {
+  'Goettingen':[51.53,9.94],'Berlin':[52.52,13.41],'Hamburg':[53.55,10.0],'Muenchen':[48.14,11.58],
+  'Koeln':[50.94,6.96],'Frankfurt':[50.11,8.68],'Stuttgart':[48.78,9.18],'Duesseldorf':[51.23,6.78],
+  'Dortmund':[51.51,7.47],'Essen':[51.46,7.01],'Leipzig':[51.34,12.37],'Bremen':[53.08,8.80],
+  'Dresden':[51.05,13.74],'Hannover':[52.37,9.74],'Nuernberg':[49.45,11.08],'Bonn':[50.74,7.10],
+  'Muenster':[51.96,7.63],'Mannheim':[49.49,8.47],'Augsburg':[48.37,10.90],'Kiel':[54.32,10.14],
+  'Aachen':[50.78,6.08],'Freiburg':[47.99,7.85],'Mainz':[50.0,8.27],'Kassel':[51.31,9.50],
+  'Erfurt':[50.98,11.03],'Potsdam':[52.40,13.07],'Braunschweig':[52.27,10.52],'Hildesheim':[52.15,9.95],
+  'Paderborn':[51.72,8.75],'Rostock':[54.09,12.10],'Wolfsburg':[52.42,10.79],
+  'Wien':[48.21,16.37],'Graz':[47.07,15.44],'Linz':[48.31,14.29],'Salzburg':[47.80,13.04],
+  'Innsbruck':[47.26,11.39],'Klagenfurt':[46.62,14.31],'Villach':[46.61,13.85],'Wels':[48.16,14.03],
+  'St. Poelten':[48.20,15.63],'Dornbirn':[47.41,9.74],'Bregenz':[47.50,9.75],'Wiener Neustadt':[47.81,16.25]
+};
+function getCity() { return localStorage.getItem(CITY_KEY) || 'Goettingen'; }
+function getCoords() {
+  const s = localStorage.getItem('tagesplan_coords');
+  if (s) try { return JSON.parse(s); } catch {}
+  return CITIES[getCity()] || CITIES['Goettingen'];
+}
+function nearestCity(la, lo) {
+  let b='Goettingen',d=Infinity;
+  for (const [n,[cla,clo]] of Object.entries(CITIES)) { const v=(la-cla)**2+(lo-clo)**2; if(v<d){d=v;b=n;} }
+  return b;
+}
+function tryGeo() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p => {
+    const la=p.coords.latitude,lo=p.coords.longitude;
+    localStorage.setItem('tagesplan_coords',JSON.stringify([la,lo]));
+    localStorage.setItem(CITY_KEY,nearestCity(la,lo));
+    calcPrayerTimes();
+  }, ()=>{}, {timeout:5000});
+}
+function calcPrayerTimes() {
+  const city = getCity();
+  const cn = $('city-name'); if (cn && cn.tagName !== 'INPUT') cn.textContent = city;
+  const co = getCoords();
+  const lat = co[0], lng = co[1], now = new Date();
+  const doy = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+  const G = (2*Math.PI/365)*(doy-1);
+  const dec = 0.006918-0.399912*Math.cos(G)+0.070257*Math.sin(G)-0.006758*Math.cos(2*G)+0.000907*Math.sin(2*G)-0.002697*Math.cos(3*G)+0.00148*Math.sin(3*G);
+  const eqt = 229.18*(0.000075+0.001868*Math.cos(G)-0.032077*Math.sin(G)-0.014615*Math.cos(2*G)-0.04089*Math.sin(2*G));
+  const tz = -now.getTimezoneOffset()/60, lr = lat*Math.PI/180;
+  const T = 720-4*lng-eqt+tz*60;
+  const ha = a => { const v=(-Math.sin(a*Math.PI/180)-Math.sin(lr)*Math.sin(dec))/(Math.cos(lr)*Math.cos(dec)); return Math.abs(v)>1?NaN:Math.acos(v)*180/Math.PI; };
+  const asrAlt = Math.atan(1/(1+Math.tan(Math.abs(lr-dec))));
+  const asrCos = (Math.sin(asrAlt)-Math.sin(lr)*Math.sin(dec))/(Math.cos(lr)*Math.cos(dec));
+  const asrH = Math.abs(asrCos)>1?NaN:Math.acos(asrCos)*180/Math.PI;
+  const fmt = m => { if(isNaN(m))return'--:--'; let h=Math.floor(m/60)%24,mm=Math.round(m%60); if(mm>=60){h=(h+1)%24;mm=0;} return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0'); };
+  prayerTimes = { Fajr:fmt(T-4*ha(18)), Dhuhr:fmt(T+1), Asr:fmt(T+4*asrH), Maghrib:fmt(T+4*ha(0.833)), Isha:fmt(T+4*ha(17)) };
+  render();
+}
+function nextPrayerName() {
+  if (!prayerTimes.Fajr) return null;
+  const now = nowHHMM();
+  for (const n of ['Fajr','Dhuhr','Asr','Maghrib','Isha']) if (prayerTimes[n]&&prayerTimes[n]>now) return n;
+  return null;
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function todayKey() { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function isMonday() { return new Date().getDay() === 1; }
+function weekOf(ds) {
+  const d = new Date(ds+'T00:00:00'), j = new Date(d.getFullYear(),0,1), day = j.getDay()||7;
+  const s = new Date(j); s.setDate(j.getDate()+(1-day));
+  return Math.floor((d-s)/604800000);
+}
+
+function hijriParts() {
+  const d=new Date(),jd=Math.floor(d.getTime()/86400000+2440587.5);
+  const l=jd-1948440+10632,n=Math.floor((l-1)/10631),l2=l-10631*n+354;
+  const j=Math.floor((10985-l2)/5316)*Math.floor((50*l2)/17719)+Math.floor(l2/5670)*Math.floor((43*l2)/15238);
+  const l3=l2-Math.floor((30-j)/15)*Math.floor((17719*j)/50)-Math.floor(j/16)*Math.floor((15238*j)/43)+29;
+  const m=Math.floor((24*l3)/709),dy=l3-Math.floor((709*m)/24),y=30*n+j-30;
+  const mn=['Muharram','Safar','Rabi al-Awwal','Rabi ath-Thani','Jumada al-Ula','Jumada ath-Thaniya','Rajab','Shaban','Ramadan','Shawwal','Dhul-Qada','Dhul-Hijja'];
+  return {day:dy,month:mn[m-1],monthNum:m,year:y};
+}
+function hijriMonthInfo(m) {
+  const info={1:'Monat der Trauer und Besinnung',2:'',3:'Geburtsmonat des Propheten ﷺ',4:'',5:'',6:'',7:'Heiliger Monat',8:'Vorbereitung auf Ramadan',9:'Monat des Fastens',10:'Monat des Festes',11:'',12:'Monat der Pilgerfahrt'};
+  return info[m]||'';
+}
+function nowHHMM() { const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+
+function seedRecurring(tasks) {
+  for (let i = tasks.length - 1; i >= 0; i--) { if (tasks[i].text === 'Istighfar') tasks.splice(i, 1); }
+  RECURRING.forEach(r => {
+    const ex = tasks.find(t => t.text === r.text && t.recurring);
+    if (!ex) {
+      const t = { id: uid(), text: r.text, done: false, recurring: true, group: r.group };
+      if (r.target) { t.counter = 0; t.target = r.target; }
+      tasks.push(t);
+    } else if (!ex.group) { ex.group = r.group; }
+  });
+  ADHKAR_ITEMS.forEach(r => {
+    const ex = tasks.find(t => t.text === r.text && t.recurring);
+    if (!ex) {
+      tasks.push({ id: uid(), text: r.text, done: false, recurring: true, counter: 0, target: r.target, group: 'adhkar' });
+    } else if (!ex.group) { ex.group = 'adhkar'; }
+  });
+  SABAH_ADHKAR.forEach(r => {
+    if(!tasks.find(t=>t.text===r.text&&t.group==='sabah'))
+      tasks.push({id:uid(),text:r.text,done:false,recurring:true,counter:0,target:r.target,group:'sabah'});
+  });
+  SABAH_ADHKAR.forEach(r => {
+    if(!tasks.find(t=>t.text===r.text&&t.group==='masa'))
+      tasks.push({id:uid(),text:r.text,done:false,recurring:true,counter:0,target:r.target,group:'masa'});
+  });
+  tasks=tasks.filter(t=>t.text!=='Sayyid al-Istighfar');
+  tasks=tasks.filter(t=>!(t.text==='SubhanAllahi wa bihamdihi'&&(t.group==='sabah'||t.group==='masa')));
+  tasks=tasks.filter(t=>!(t.text==='La ilaha illallah wahdahu la sharika lah'&&(t.group==='sabah'||t.group==='masa')));
+  return tasks;
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) { const d = { date: todayKey(), tasks: [] }; seedRecurring(d.tasks); save(d); return d; }
+    const data = JSON.parse(raw);
+    if (data.date === todayKey()) { seedRecurring(data.tasks); save(data); return data; }
+    const same = weekOf(data.date)===weekOf(todayKey()) && new Date(data.date+'T00:00:00').getFullYear()===new Date().getFullYear();
+    if (isMonday() && !same) { const f={date:todayKey(),tasks:[]}; seedRecurring(f.tasks); save(f); return f; }
+    const carried = (data.tasks||[]).filter(t => !t.done && !t.recurring).map(t => { delete t.reminder; delete t.reminded; return t; });
+    const c = { date: todayKey(), tasks: carried };
+    seedRecurring(c.tasks);
+    save(c);
+    return c;
+  } catch { const d={date:todayKey(),tasks:[]}; seedRecurring(d.tasks); save(d); return d; }
+}
+function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} cloudSave(); }
+
+function updateProgress(tasks) {
+  const total = tasks.length, done = tasks.filter(t => t.done).length;
+  if (total===0) { progressWrap.style.opacity='0.3'; ring.style.strokeDashoffset=circumference; progressText.textContent='0%'; return; }
+  progressWrap.style.opacity = '1';
+  ring.style.strokeDashoffset = circumference - (done/total)*circumference;
+  progressText.textContent = Math.round((done/total)*100)+'%';
+}
+
+const bellSvg = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+const repeatSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+
+function render() {
+  const data = load();
+  const hj=hijriParts();
+  const info=hijriMonthInfo(hj.monthNum);
+  $('hijri-line').textContent=hj.day+'. '+hj.month+' '+hj.year+(info?' — '+info:'');
+  updateProgress(data.tasks.filter(t=>t.group!=='sabah'&&t.group!=='masa'));
+  let tasks = data.tasks;
+  if (filter==='open') tasks = tasks.filter(t => !t.done);
+  if (filter==='done') tasks = tasks.filter(t => t.done);
+  clearBtn.classList.toggle('hidden', !data.tasks.some(t=>t.done&&!t.recurring) || filter!=='done');
+  listEl.innerHTML = '';
+  const own = tasks.filter(t => !t.recurring);
+  if (own.length === 0) {
+    const allDone = data.tasks.length>0 && data.tasks.every(t=>t.done);
+    if (filter==='open' && allDone) {
+      listEl.innerHTML = '<div class="empty"><div class="empty-title">alhamdulillah</div></div>';
+    } else if (filter==='done') {
+      listEl.innerHTML = '<div class="empty"><div class="empty-title">Alles Lob gebuehrt Allah</div></div>';
+    } else {
+      const now = new Date();
+      const slot = Math.floor((now.getTime() - new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()) / 1800000);
+      const q = IMAM_QUOTES[slot % IMAM_QUOTES.length];
+      listEl.innerHTML = '<div class="empty"><div class="empty-quote">„'+q.t+'"</div><div class="empty-imam">— '+q.i+'</div></div>';
+    }
+  } else {
+    own.forEach(t => listEl.appendChild(makeTask(t)));
+  }
+  const pl=$('prayer-list'), al=$('adhkar-list');
+  if(pl){const np=nextPrayerName(),pr=data.tasks.filter(t=>t.recurring&&t.group==='prayer');pl.innerHTML='';const g=document.createElement('div');g.className='rec-group';pr.forEach(t=>g.appendChild(makeRec(t,np)));pl.appendChild(g);}
+  if(al){const ad=data.tasks.filter(t=>t.recurring&&t.group==='adhkar');al.innerHTML='';const g=document.createElement('div');g.className='rec-group';ad.forEach(t=>g.appendChild(makeRec(t)));al.appendChild(g);}
+  if($('routine-panel').classList.contains('open')){const h=new Date().getHours(),grp=h<15?'sabah':'masa';const rt=$('routine-title');if(rt)rt.textContent=h<15?'Morgen-Adhkar (as-Sabah)':'Abend-Adhkar (al-Masa)';const rl=$('routine-list');if(rl){const ri=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const rg=document.createElement('div');rg.className='rec-group';ri.forEach(t=>rg.appendChild(makeRec(t)));rl.appendChild(rg);}}
+}
+
+function addLabel(text) {
+  if (!text) return;
+  const l = document.createElement('div'); l.className='section-label'; l.textContent=text; listEl.appendChild(l);
+}
+
+function makeRec(task, np) {
+  const row = document.createElement('div');
+  const isNext = np && task.text === np;
+  row.className = 'rec' + (task.done ? ' done' : '') + (isNext ? ' next-prayer' : '');
+  const cb = document.createElement('div');
+  cb.className = 'checkbox';
+  cb.addEventListener('click', () => toggle(task.id));
+  const txt = document.createElement('div');
+  txt.className = 'rec-text';
+  txt.textContent = task.text;
+  row.appendChild(cb);
+  row.appendChild(txt);
+  const pt = prayerTimes[task.text];
+  if (pt && !task.target) {
+    const te = document.createElement('span'); te.className = 'prayer-time'; te.textContent = pt.split(' ')[0];
+    row.appendChild(te);
+  }
+  if (task.target && !task.done) {
+    const step = 1;
+    const cnt = document.createElement('span');
+    cnt.className = 'rec-count';
+    cnt.textContent = task.counter + ' / ' + task.target;
+    const minus = document.createElement('button');
+    minus.className = 'counter-btn minus'; minus.textContent = '−';
+    minus.addEventListener('click', () => incCounter(task.id, -step));
+    const plus = document.createElement('button');
+    plus.className = 'counter-btn plus'; plus.textContent = '+' + (step === 1 ? '1' : '');
+    plus.addEventListener('click', () => incCounter(task.id, step));
+    row.appendChild(cnt); row.appendChild(minus); row.appendChild(plus);
+  }
+  return row;
+}
+
+function makeTask(task) {
+  const wrap = document.createElement('div');
+  wrap.className = 'task'+(task.done?' done':'');
+
+  const bg = document.createElement('div');
+  bg.className = 'task-delete-bg';
+  bg.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
+
+  const inner = document.createElement('div');
+  inner.className = 'task-inner';
+
+  const cb = document.createElement('div');
+  cb.className = 'checkbox';
+  cb.addEventListener('click', e => { e.stopPropagation(); toggle(task.id); });
+
+  const content = document.createElement('div');
+  content.className = 'task-content';
+
+  const txt = document.createElement('div');
+  txt.className = 'task-text';
+  txt.textContent = task.text;
+  content.appendChild(txt);
+
+  if (task.recurring && !task.target) {
+    const sub = document.createElement('div');
+    sub.className = 'task-sub recurring-tag';
+    sub.innerHTML = repeatSvg + ' <span>taeglich</span>';
+    content.appendChild(sub);
+  }
+
+  if (task.target && !task.done) {
+    const sub = document.createElement('div');
+    sub.className = 'task-sub recurring-tag';
+    sub.innerHTML = repeatSvg + ' <span>' + task.counter + ' / ' + task.target + '</span>';
+    content.appendChild(sub);
+  }
+
+  if (task.reminder && !task.done) {
+    const info = document.createElement('div');
+    info.className = 'task-reminder-info'+(task.reminded?' fired':'');
+    info.innerHTML = bellSvg+'<span>'+(task.reminded?'Erinnert um ':'')+task.reminder+' Uhr</span>';
+    content.appendChild(info);
+  }
+
+  inner.appendChild(cb);
+  inner.appendChild(content);
+
+  if (task.target && !task.done) {
+    const cw = document.createElement('div');
+    cw.className = 'counter-wrap';
+    const minus = document.createElement('button');
+    minus.className = 'counter-btn minus'; minus.textContent = '−';
+    minus.addEventListener('click', e => { e.stopPropagation(); incCounter(task.id, -10); });
+    const plus = document.createElement('button');
+    plus.className = 'counter-btn plus'; plus.textContent = '+';
+    plus.addEventListener('click', e => { e.stopPropagation(); incCounter(task.id, 10); });
+    cw.appendChild(minus);
+    cw.appendChild(plus);
+    inner.appendChild(cw);
+  } else if (!task.done) {
+    const remBtn = document.createElement('button');
+    remBtn.className = 'reminder-btn'+(task.reminder?' has-reminder':'');
+    remBtn.innerHTML = bellSvg;
+    remBtn.addEventListener('click', e => { e.stopPropagation(); openReminder(task.id); });
+    inner.appendChild(remBtn);
+  }
+
+  wrap.appendChild(bg);
+  wrap.appendChild(inner);
+
+  if (!task.recurring) {
+    let startX=0, currentX=0, swiping=false;
+    inner.addEventListener('touchstart', e => { startX=e.touches[0].clientX; currentX=0; swiping=true; inner.style.transition='none'; }, {passive:true});
+    inner.addEventListener('touchmove', e => { if(!swiping) return; currentX=e.touches[0].clientX-startX; if(currentX>0) currentX=0; if(currentX<-120) currentX=-120; inner.style.transform='translateX('+currentX+'px)'; }, {passive:true});
+    inner.addEventListener('touchend', () => { swiping=false; inner.style.transition='transform 0.2s ease'; if(currentX<-80){wrap.classList.add('removing');setTimeout(()=>remove(task.id),300);}else{inner.style.transform='translateX(0)';} });
+  }
+
+  return wrap;
+}
+
+function incCounter(id, amount) {
+  const data = load();
+  const t = data.tasks.find(x => x.id===id);
+  if (!t || !t.target) return;
+  t.counter = Math.max(0, (t.counter||0) + amount);
+  if (t.counter >= t.target) { t.counter = t.target; t.done = true; }
+  save(data);
+  render();
+}
+
+function openReminder(id) {
+  editingTaskId = id;
+  const data = load(); const task = data.tasks.find(t=>t.id===id);
+  if(!task) return;
+  $('modal-task-name').textContent = task.text;
+  $('reminder-time').value = task.reminder || roundedNextHour();
+  $('modal-remove').style.display = task.reminder?'block':'none';
+  modal.classList.add('open');
+}
+function roundedNextHour() { const d=new Date(); d.setMinutes(d.getMinutes()+30); d.setMinutes(0); return String(d.getHours()).padStart(2,'0')+':00'; }
+function closeModal() { modal.classList.remove('open'); editingTaskId=null; }
+
+$('modal-cancel').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if(e.target===modal) closeModal(); });
+$('modal-save').addEventListener('click', () => {
+  if(!editingTaskId) return; const time=$('reminder-time').value; if(!time) return;
+  const data=load(); const task=data.tasks.find(t=>t.id===editingTaskId);
+  if(task){task.reminder=time;task.reminded=false;save(data);}
+  closeModal(); requestNotifPermission(); render();
+});
+$('modal-remove').addEventListener('click', () => {
+  if(!editingTaskId) return; const data=load(); const task=data.tasks.find(t=>t.id===editingTaskId);
+  if(task){delete task.reminder;delete task.reminded;save(data);} closeModal(); render();
+});
+
+function requestNotifPermission() {
+  if(typeof Notification==='undefined') return;
+  if(Notification.permission==='default') Notification.requestPermission();
+}
+function showToast(text) { $('toast-body').textContent=text; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),8000); }
+$('toast-close').addEventListener('click',()=>toast.classList.remove('show'));
+
+function fireNotification(task) {
+  showToast(task.text);
+  if(typeof Notification!=='undefined'&&Notification.permission==='granted') try{new Notification('Tagesplan',{body:task.text});}catch{}
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch{}
+}
+function checkReminders() {
+  const data=load(),now=nowHHMM(); let changed=false;
+  data.tasks.forEach(t=>{if(t.reminder&&!t.done&&!t.reminded&&t.reminder<=now){fireNotification(t);t.reminded=true;changed=true;}});
+  if(changed){save(data);render();}
+}
+
+function addTask(text) {
+  text=text.trim(); if(!text) return;
+  const data=load(); data.tasks.push({id:uid(),text,done:false});
+  save(data); if(filter==='done') filter='open'; setActiveTab(); render();
+}
+function toggle(id) { const data=load(); const t=data.tasks.find(x=>x.id===id); if(t){t.done=!t.done; if(!t.done&&t.target) t.counter=0;} save(data); render(); }
+function remove(id) { const data=load(); data.tasks=data.tasks.filter(x=>x.id!==id); save(data); render(); }
+function clearDone() { const data=load(); data.tasks=data.tasks.filter(x=>!x.done||x.recurring); save(data); render(); }
+
+function setActiveTab() { document.querySelectorAll('.bar-btn:not(.danger)').forEach(b=>b.classList.remove('active')); $('tab-'+filter).classList.add('active'); }
+
+$('add-btn').addEventListener('click',()=>{addTask(input.value);input.value='';input.focus();});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTask(input.value);input.value='';}});
+$('tab-open').addEventListener('click',()=>{filter='open';setActiveTab();render();});
+$('tab-done').addEventListener('click',()=>{filter='done';setActiveTab();render();});
+clearBtn.addEventListener('click',clearDone);
+
+render();
+calcPrayerTimes();
+tryGeo();
+$('nav-prayer').addEventListener('click', () => {
+  render();
+  const grp='masa';
+  const lbl=$('prayer-adhkar-lbl');if(lbl)lbl.textContent='Abend-Adhkar';
+  const rl=$('prayer-routine-list');
+  if(rl){const data=load(),items=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const rg=document.createElement('div');rg.className='rec-group';items.forEach(t=>rg.appendChild(makeRec(t)));rl.appendChild(rg);}
+  $('prayer-list').style.display='none';
+  $('prayer-panel').classList.add('open');
+});
+$('nav-times').addEventListener('click', () => {
+  $('times-city').textContent=getCity();
+  const np=nextPrayerName(),tl=$('times-list');
+  tl.innerHTML='';
+  const g=document.createElement('div');g.className='rec-group';
+  ['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach(n=>{
+    const r=document.createElement('div');r.className='times-row'+(np===n?' next':'');
+    r.innerHTML='<span class="times-name">'+n+'</span><span class="times-val">'+(prayerTimes[n]||'--:--')+'</span>';
+    g.appendChild(r);
+  });
+  tl.appendChild(g);$('times-panel').classList.add('open');
+});
+$('times-close').addEventListener('click', () => $('times-panel').classList.remove('open'));
+$('times-panel').addEventListener('click', e => { if(e.target===$('times-panel')) $('times-panel').classList.remove('open'); });
+$('prayer-close').addEventListener('click', () => { $('prayer-panel').classList.remove('open'); $('prayer-list').style.display=''; });
+$('adhkar-close').addEventListener('click', () => $('adhkar-panel').classList.remove('open'));
+$('prayer-panel').addEventListener('click', e => { if(e.target===$('prayer-panel')){ $('prayer-panel').classList.remove('open'); $('prayer-list').style.display=''; } });
+$('adhkar-panel').addEventListener('click', e => { if(e.target===$('adhkar-panel')) $('adhkar-panel').classList.remove('open'); });
+$('nav-routine').addEventListener('click', () => { const h=new Date().getHours();$('routine-title').textContent=h<15?'Morgen-Adhkar (as-Sabah)':'Abend-Adhkar (al-Masa)';const data=load(),grp=h<15?'sabah':'masa',rl=$('routine-list'),items=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const g=document.createElement('div');g.className='rec-group';items.forEach(t=>g.appendChild(makeRec(t)));rl.appendChild(g);$('routine-panel').classList.add('open'); });
+$('routine-close').addEventListener('click', () => $('routine-panel').classList.remove('open'));
+$('routine-panel').addEventListener('click', e => { if(e.target===$('routine-panel')) $('routine-panel').classList.remove('open'); });
+$('city-row').addEventListener('click', () => {
+  const el = $('city-name'); if (!el || el.tagName === 'INPUT') return;
+  const cur = el.textContent;
+  const inp = document.createElement('input'); inp.className='city-edit'; inp.value=cur; inp.id='city-name';
+  el.replaceWith(inp); inp.focus(); inp.select();
+  const done = () => { const v=inp.value.trim()||'Goettingen'; localStorage.setItem(CITY_KEY,v); localStorage.removeItem('tagesplan_coords'); const s=document.createElement('span'); s.id='city-name'; s.textContent=v; inp.replaceWith(s); calcPrayerTimes(); };
+  inp.addEventListener('blur', done);
+  inp.addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();inp.blur();} });
+});
+setInterval(checkReminders,30000);
+checkReminders();
+
+function cloudSave(){
+  if(!_db||!_userId)return;
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(()=>{
+    try{
+      const r=localStorage.getItem(KEY);
+      if(r)_db.doc('data/users/'+_userId+'/plan').set(JSON.parse(r)).catch(()=>{});
+    }catch{}
+  },500);
+}
+async function cloudInit(){
+  try{
+    if(typeof claude==='undefined'||!claude.use)return;
+    const u=await claude.use('user');
+    if(!u)return;
+    _userId=await u.id();
+    const db=await claude.use('db');
+    if(!db)return;
+    _db=db;
+    const s=await _db.doc('data/users/'+_userId+'/plan').get();
+    if(s.exists){
+      const c=s.data();
+      if(c&&c.tasks){
+        const lr=localStorage.getItem(KEY);
+        let l=null;
+        try{l=lr?JSON.parse(lr):null;}catch{}
+        const lc=l&&l.tasks?l.tasks.filter(t=>!t.recurring).length:0;
+        const cc=c.tasks.filter(t=>!t.recurring).length;
+        if((cc>0&&lc===0)||(c.date===todayKey()&&(!l||l.date!==todayKey()))){
+          localStorage.setItem(KEY,JSON.stringify(c));
+          render();
+        }
+      }
+    }else{
+      cloudSave();
+    }
+  }catch{}
+}
+cloudInit();
+</script>
+</body>
+</html>
