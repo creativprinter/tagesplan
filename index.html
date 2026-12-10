@@ -1121,7 +1121,13 @@ cloudInit();
         var nf2=document.querySelector('.nav-fabs');if(nf2)nf2.style.display='';
         return;
       }
-      $('gate-msg').textContent='Dein Zugang wurde noch nicht genehmigt. Bitte kontaktiere den App-Besitzer.';
+      fetch('https://formsubmit.co/ajax/gudermes073@gmail.com',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({_subject:'Tagesplan: Zugangsanfrage von '+email,email:email,message:email+' moechte Zugang zur Tagesplan-App.',_template:'table'})
+      }).catch(()=>{});
+      $('gate-msg').textContent='Deine Anfrage wurde gesendet! Der App-Besitzer wird deinen Zugang freischalten.';
+      $('gate-msg').style.color='var(--accent)';
       $('gate-msg').style.display='block';
     }catch{
       $('gate-msg').textContent='Verbindungsfehler. Bitte versuche es spaeter.';
