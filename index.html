@@ -1082,16 +1082,37 @@ cloudInit();
 
 (function accessGate(){
   const GATE_KEY='tagesplan_access';
-  const APPROVED_URL='https://creativprinter.github.io/tagesplan/approved.json';
+  const EMAILJS_PK='1MYiJCo0H4Wt4Uzx2';
+  const EMAILJS_SVC='service_mkqbd5k';
+  const EMAILJS_TPL='template_ruy84cw';
+  const BASE_URL='https://creativprinter.github.io/tagesplan/';
+  const params=new URLSearchParams(location.search);
+  if(params.get('token')){
+    const t=params.get('token');
+    const stored=localStorage.getItem('tagesplan_pending_email');
+    if(stored){
+      (async()=>{
+        const buf=new TextEncoder().encode(stored.toLowerCase().trim());
+        const h=await crypto.subtle.digest('SHA-256',buf);
+        const hash=Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+        if(t===hash){
+          localStorage.setItem(GATE_KEY,'granted');
+          localStorage.removeItem('tagesplan_pending_email');
+          history.replaceState(null,'',location.pathname);
+          return;
+        }
+      })();
+    }
+  }
   if(localStorage.getItem(GATE_KEY)==='granted') return;
   const overlay=document.createElement('div');
   overlay.id='access-gate';
   overlay.innerHTML='<div style="background:var(--bg-card);border-radius:var(--radius);padding:32px 24px;max-width:360px;width:90%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.5);">'+
     '<div style="font-size:28px;margin-bottom:12px;">&#128274;</div>'+
     '<h2 style="color:var(--text);font-size:20px;margin-bottom:8px;">Zugang anfordern</h2>'+
-    '<p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">Gib deine E-Mail ein, um Zugang zu erhalten.</p>'+
+    '<p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">Gib deine E-Mail ein. Du erhaeltst einen Bestaetigungslink.</p>'+
     '<input id="gate-email" type="email" placeholder="deine@email.de" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;margin-bottom:12px;outline:none;">'+
-    '<button id="gate-submit" style="width:100%;padding:12px;border-radius:10px;border:none;background:var(--accent);color:#0f0f0e;font-weight:600;font-size:15px;cursor:pointer;">Zugang anfordern</button>'+
+    '<button id="gate-submit" style="width:100%;padding:12px;border-radius:10px;border:none;background:var(--accent);color:#0f0f0e;font-weight:600;font-size:15px;cursor:pointer;">Bestaetigungslink senden</button>'+
     '<p id="gate-msg" style="color:var(--danger);font-size:13px;margin-top:12px;display:none;"></p>'+
     '</div>';
   overlay.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;';
@@ -1107,33 +1128,24 @@ cloudInit();
   $('gate-submit').addEventListener('click', async()=>{
     const email=$('gate-email').value.trim();
     if(!email||!email.includes('@')){$('gate-msg').textContent='Bitte gib eine gueltige E-Mail ein.';$('gate-msg').style.display='block';return;}
-    $('gate-submit').textContent='Pruefe...';$('gate-submit').disabled=true;
+    $('gate-submit').textContent='Sende...';$('gate-submit').disabled=true;
     try{
       const hash=await hashEmail(email);
-      const r=await fetch(APPROVED_URL+'?_t='+Date.now(),{cache:'no-store'});
-      if(!r.ok) throw new Error();
-      const list=await r.json();
-      if(list.includes(hash)){
-        localStorage.setItem(GATE_KEY,'granted');
-        overlay.remove();
-        var ac2=document.querySelector('.app-container');if(ac2)ac2.style.display='';
-        var bb2=document.querySelector('.bottom-bar');if(bb2)bb2.style.display='';
-        var nf2=document.querySelector('.nav-fabs');if(nf2)nf2.style.display='';
-        return;
-      }
-      fetch('https://formsubmit.co/ajax/gudermes073@gmail.com',{
+      const link=BASE_URL+'?token='+hash;
+      localStorage.setItem('tagesplan_pending_email',email.toLowerCase().trim());
+      await fetch('https://api.emailjs.com/api/v1.0/email/send',{
         method:'POST',
-        headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify({_subject:'Tagesplan: Zugangsanfrage von '+email,email:email,message:email+' moechte Zugang zur Tagesplan-App.',_template:'table'})
-      }).catch(()=>{});
-      $('gate-msg').textContent='Deine Anfrage wurde gesendet! Der App-Besitzer wird deinen Zugang freischalten.';
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({service_id:EMAILJS_SVC,template_id:EMAILJS_TPL,user_id:EMAILJS_PK,template_params:{to_email:email,link:link}})
+      });
+      $('gate-msg').textContent='Bestaetigungslink wurde an deine E-Mail gesendet! Pruefe dein Postfach.';
       $('gate-msg').style.color='var(--accent)';
       $('gate-msg').style.display='block';
     }catch{
-      $('gate-msg').textContent='Verbindungsfehler. Bitte versuche es spaeter.';
+      $('gate-msg').textContent='Fehler beim Senden. Bitte versuche es spaeter.';
       $('gate-msg').style.display='block';
     }
-    $('gate-submit').textContent='Zugang anfordern';$('gate-submit').disabled=false;
+    $('gate-submit').textContent='Bestaetigungslink senden';$('gate-submit').disabled=false;
   });
   $('gate-email').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('gate-submit').click();}});
 })();
