@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f0f0e">
+<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="pragma" content="no-cache">
+<meta http-equiv="expires" content="0">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f0f0e'/%3E%3Cline x1='256' y1='110' x2='256' y2='400' stroke='%234ade80' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f0f0e'/%3E%3Cline x1='256' y1='110' x2='256' y2='400' stroke='%234ade80' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Tagesplan</title>
@@ -60,7 +63,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .input-row { display: flex; gap: 10px; }
 .input-row input[type="text"] {
   flex: 1; min-width: 0; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--radius);
-  background: var(--bg-input); color: var(--text); font: inherit; font-size: 15px; outline: none;
+  background: var(--bg-input); color: var(--text); font: inherit; font-size: 16px; outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .input-row input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
@@ -73,7 +76,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 }
 .add-btn:active { transform: scale(0.92); }
 
-.list-area { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 24px; -webkit-overflow-scrolling: touch; }
+.list-area { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 24px 60px; -webkit-overflow-scrolling: touch; }
 
 .section-label {
   font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;
@@ -194,8 +197,10 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .toast-close { position: absolute; top: 12px; right: 14px; border: none; background: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 4px; }
 
 .bottom-bar {
-  flex-shrink: 0; padding: 6px 24px calc(env(safe-area-inset-bottom, 2px) + 2px);
+  position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+  padding: 10px 24px calc(env(safe-area-inset-bottom, 20px) + 8px);
   display: flex; justify-content: center; gap: 12px;
+  background: var(--bg); z-index: 5;
 }
 .bar-btn {
   padding: 8px 18px; border: 1.5px solid var(--border); border-radius: 100px; background: none;
@@ -219,10 +224,10 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .city-row { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
 .city-row svg { width: 11px; height: 11px; stroke: currentColor; flex-shrink: 0; }
 .city-row:active { color: var(--text-secondary); }
-.city-edit { padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font: inherit; font-size: 13px; outline: none; width: 120px; }
+.city-edit { padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font: inherit; font-size: 16px; outline: none; width: 120px; }
 .city-edit:focus { border-color: var(--accent); }
 .section-label.adhkar-lbl { color: #818cf8; }
-.nav-fabs { position: fixed; bottom: calc(env(safe-area-inset-bottom, 8px) + 42px); right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
+.nav-fabs { position: fixed; bottom: calc(env(safe-area-inset-bottom, 12px) + 64px); right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
 .nav-fab { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.4); transition: transform 0.15s; -webkit-tap-highlight-color: transparent; }
 .nav-fab:active { transform: scale(0.88); }
 .nav-fab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -314,14 +319,8 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 <div class="modal-overlay" id="prayer-panel">
   <div class="modal">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <div class="modal-title" style="margin-bottom:0">Gebetszeiten</div>
-      <div class="city-row" id="city-row">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <span id="city-name">Goettingen</span>
-      </div>
+      <div class="modal-title" style="margin-bottom:0">Abend-Adhkar</div>
     </div>
-    <div id="prayer-list"></div>
-    <div class="section-label" style="padding:16px 0 10px" id="prayer-adhkar-lbl"></div>
     <div id="prayer-routine-list"></div>
     <div class="modal-actions" style="margin-top:16px">
       <button class="modal-btn secondary" id="prayer-close">Schliessen</button>
@@ -812,11 +811,8 @@ calcPrayerTimes();
 tryGeo();
 $('nav-prayer').addEventListener('click', () => {
   render();
-  const grp='masa';
-  const lbl=$('prayer-adhkar-lbl');if(lbl)lbl.textContent='Abend-Adhkar';
   const rl=$('prayer-routine-list');
-  if(rl){const data=load(),items=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const rg=document.createElement('div');rg.className='rec-group';items.forEach(t=>rg.appendChild(makeRec(t)));rl.appendChild(rg);}
-  $('prayer-list').style.display='none';
+  if(rl){const data=load(),items=data.tasks.filter(t=>t.recurring&&t.group==='masa');rl.innerHTML='';const rg=document.createElement('div');rg.className='rec-group';items.forEach(t=>rg.appendChild(makeRec(t)));rl.appendChild(rg);}
   $('prayer-panel').classList.add('open');
 });
 $('nav-times').addEventListener('click', () => {
@@ -833,9 +829,9 @@ $('nav-times').addEventListener('click', () => {
 });
 $('times-close').addEventListener('click', () => $('times-panel').classList.remove('open'));
 $('times-panel').addEventListener('click', e => { if(e.target===$('times-panel')) $('times-panel').classList.remove('open'); });
-$('prayer-close').addEventListener('click', () => { $('prayer-panel').classList.remove('open'); $('prayer-list').style.display=''; });
+$('prayer-close').addEventListener('click', () => { $('prayer-panel').classList.remove('open'); });
 $('adhkar-close').addEventListener('click', () => $('adhkar-panel').classList.remove('open'));
-$('prayer-panel').addEventListener('click', e => { if(e.target===$('prayer-panel')){ $('prayer-panel').classList.remove('open'); $('prayer-list').style.display=''; } });
+$('prayer-panel').addEventListener('click', e => { if(e.target===$('prayer-panel')) $('prayer-panel').classList.remove('open'); });
 $('adhkar-panel').addEventListener('click', e => { if(e.target===$('adhkar-panel')) $('adhkar-panel').classList.remove('open'); });
 $('nav-routine').addEventListener('click', () => { const h=new Date().getHours();$('routine-title').textContent=h<15?'Morgen-Adhkar (as-Sabah)':'Abend-Adhkar (al-Masa)';const data=load(),grp=h<15?'sabah':'masa',rl=$('routine-list'),items=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const g=document.createElement('div');g.className='rec-group';items.forEach(t=>g.appendChild(makeRec(t)));rl.appendChild(g);$('routine-panel').classList.add('open'); });
 $('routine-close').addEventListener('click', () => $('routine-panel').classList.remove('open'));
@@ -891,7 +887,19 @@ async function cloudInit(){
   }catch{}
 }
 cloudInit();
+
+(function autoUpdate(){
+  const APP_VERSION = Date.now();
+  const VER_KEY = 'tagesplan_version';
+  const stored = localStorage.getItem(VER_KEY);
+  if(!stored){localStorage.setItem(VER_KEY, APP_VERSION);return;}
+  setTimeout(()=>{
+    fetch(location.href+'?_t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(html=>{
+      const m=html.match(/APP_VERSION\s*=\s*(\d+)/);
+      if(m&&m[1]!==stored){localStorage.setItem(VER_KEY,m[1]);location.reload();}
+    }).catch(()=>{});
+  },2000);
+})();
 </script>
 </body>
 </html>
-
