@@ -247,6 +247,13 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .splash-sub { font-size: 14px; color: var(--text-secondary); margin-top: 12px; }
 .empty-quote { font-size: 17px; font-weight: 500; line-height: 1.5; color: var(--text); font-style: italic; margin-bottom: 10px; }
 .empty-imam { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+.cat-row { display: flex; gap: 6px; padding: 6px 24px 0; flex-shrink: 0; }
+.cat-btn { padding: 4px 10px; border-radius: 100px; border: 1.5px solid var(--border); background: none; color: var(--text-secondary); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 4px; }
+.cat-btn:active { transform: scale(0.95); }
+.cat-btn.active { border-color: var(--c-col); color: var(--c-col); background: var(--c-bg); }
+.cat-btn .cdot { width: 7px; height: 7px; border-radius: 50%; background: var(--c-col); }
+.cat-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; margin-top: 3px; }
+.cat-tag .cdot { width: 6px; height: 6px; border-radius: 50%; }
 </style>
 </head>
 <body>
@@ -277,6 +284,13 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
     <input type="text" id="input" placeholder="Was steht an?" enterkeyhint="done" autocomplete="off">
     <button class="add-btn" id="add-btn">+</button>
   </div>
+</div>
+
+<div class="cat-row" id="cat-row">
+  <button class="cat-btn active" data-cat="" style="--c-col:#7a756e;--c-bg:rgba(122,117,110,0.12)"><span class="cdot"></span>Alle</button>
+  <button class="cat-btn" data-cat="arbeit" style="--c-col:#60a5fa;--c-bg:rgba(96,165,250,0.12)"><span class="cdot"></span>Arbeit</button>
+  <button class="cat-btn" data-cat="privat" style="--c-col:#a78bfa;--c-bg:rgba(167,139,250,0.12)"><span class="cdot"></span>Privat</button>
+  <button class="cat-btn" data-cat="deen" style="--c-col:#4ade80;--c-bg:rgba(74,222,128,0.12)"><span class="cdot"></span>Deen</button>
 </div>
 
 <div class="list-area" id="list"></div>
@@ -388,6 +402,9 @@ const toast = $('toast');
 const circumference = 2 * Math.PI * 22;
 let filter = 'open';
 let editingTaskId = null;
+let selectedCat = '';
+const CAT_LABELS = {arbeit:'Arbeit',privat:'Privat',deen:'Deen'};
+const CAT_COLORS = {arbeit:'#60a5fa',privat:'#a78bfa',deen:'#4ade80'};
 
 ring.style.strokeDasharray = circumference;
 
@@ -774,7 +791,8 @@ function render() {
   if (filter==='done') tasks = tasks.filter(t => t.done);
   clearBtn.classList.toggle('hidden', !data.tasks.some(t=>t.done&&!t.recurring) || filter!=='done');
   listEl.innerHTML = '';
-  const own = tasks.filter(t => !t.recurring);
+  let own = tasks.filter(t => !t.recurring);
+  if(selectedCat) own = own.filter(t => t.category===selectedCat);
   if (own.length === 0) {
     const allDone = data.tasks.length>0 && data.tasks.every(t=>t.done);
     if (filter==='open' && allDone) {
@@ -856,6 +874,14 @@ function makeTask(task) {
   txt.className = 'task-text';
   txt.textContent = task.text;
   content.appendChild(txt);
+
+  if (task.category && CAT_LABELS[task.category]) {
+    const ct = document.createElement('div');
+    ct.className = 'cat-tag';
+    ct.style.color = CAT_COLORS[task.category];
+    ct.innerHTML = '<span class="cdot" style="background:'+CAT_COLORS[task.category]+'"></span>'+CAT_LABELS[task.category];
+    content.appendChild(ct);
+  }
 
   if (task.recurring && !task.target) {
     const sub = document.createElement('div');
@@ -969,7 +995,9 @@ function checkReminders() {
 
 function addTask(text) {
   text=text.trim(); if(!text) return;
-  const data=load(); data.tasks.push({id:uid(),text,done:false});
+  const t={id:uid(),text,done:false};
+  if(selectedCat) t.category=selectedCat;
+  const data=load(); data.tasks.push(t);
   save(data); if(filter==='done') filter='open'; setActiveTab(); render();
 }
 function toggle(id) { const data=load(); const t=data.tasks.find(x=>x.id===id); if(t){t.done=!t.done; if(!t.done&&t.target) t.counter=0;} save(data); render(); }
@@ -982,6 +1010,7 @@ $('add-btn').addEventListener('click',()=>{addTask(input.value);input.value='';i
 input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTask(input.value);input.value='';}});
 $('tab-open').addEventListener('click',()=>{filter='open';setActiveTab();listEl.innerHTML='';render();});
 $('tab-done').addEventListener('click',()=>{filter='done';setActiveTab();listEl.innerHTML='';render();});
+document.querySelectorAll('.cat-btn').forEach(b=>{b.addEventListener('click',()=>{selectedCat=b.dataset.cat;document.querySelectorAll('.cat-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');render();});});
 clearBtn.addEventListener('click',clearDone);
 
 render();
@@ -1067,7 +1096,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261210v6';
+  const APP_VERSION = '20261211v1';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
@@ -1086,6 +1115,9 @@ cloudInit();
   const EMAILJS_SVC='service_mkqbd5k';
   const EMAILJS_TPL='template_ruy84cw';
   const BASE_URL='https://creativprinter.github.io/tagesplan/';
+  function setCookie(n,v,days){document.cookie=n+'='+v+';path=/;max-age='+(days*86400)+';SameSite=Lax';}
+  function getCookie(n){const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?m[1]:null;}
+  function grantAccess(){localStorage.setItem(GATE_KEY,'granted');setCookie(GATE_KEY,'granted',365);}
   const params=new URLSearchParams(location.search);
   if(params.get('token')){
     const t=params.get('token');
@@ -1095,7 +1127,7 @@ cloudInit();
       crypto.subtle.digest('SHA-256',buf).then(h=>{
         const hash=Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
         if(t===hash){
-          localStorage.setItem(GATE_KEY,'granted');
+          grantAccess();
           localStorage.removeItem('tagesplan_pending_email');
           window.location.href=BASE_URL;
         }
@@ -1103,7 +1135,7 @@ cloudInit();
       return;
     }
   }
-  if(localStorage.getItem(GATE_KEY)==='granted') return;
+  if(localStorage.getItem(GATE_KEY)==='granted'||getCookie(GATE_KEY)==='granted'){grantAccess();return;}
   const overlay=document.createElement('div');
   overlay.id='access-gate';
   overlay.innerHTML='<div style="background:var(--bg-card);border-radius:var(--radius);padding:32px 24px;max-width:360px;width:90%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.5);">'+
