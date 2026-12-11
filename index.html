@@ -1173,7 +1173,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v14';
+  const APP_VERSION = '20261211v15';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
@@ -1267,11 +1267,12 @@ cloudInit();
       const hash=await hashEmail(email);
       const link=BASE_URL+'?token='+hash+'&lang='+gateLang;
       localStorage.setItem('tagesplan_pending_email',email.toLowerCase().trim());
-      await fetch('https://api.emailjs.com/api/v1.0/email/send',{
+      const res=await fetch('https://api.emailjs.com/api/v1.0/email/send',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({service_id:EMAILJS_SVC,template_id:EMAILJS_TPL,user_id:EMAILJS_PK,template_params:{to_email:email,link:link}})
+        body:JSON.stringify({service_id:EMAILJS_SVC,template_id:EMAILJS_TPL,user_id:EMAILJS_PK,template_params:{to_email:email,link:link,is_ar:gateLang==='ar'?'1':'',is_ru:gateLang==='ru'?'1':''}})
       });
+      if(!res.ok) throw new Error('send failed '+res.status);
       $('gate-msg').textContent=gt('sent');
       $('gate-msg').style.color='var(--accent)';
       $('gate-msg').style.display='block';
