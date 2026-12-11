@@ -281,6 +281,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
       <h1>Tagesplan</h1>
       <div class="hijri-line" id="hijri-line"></div>
     </div>
+    <button class="lang-btn" id="lang-toggle"></button>
     <div class="progress-wrap" id="progress-wrap">
       <svg class="progress-ring" viewBox="0 0 52 52">
         <circle class="progress-ring-bg" cx="26" cy="26" r="22"/>
@@ -1064,6 +1065,15 @@ function applyLang(){
   document.documentElement.dir=l==='ar'?'rtl':'ltr';
 }
 applyLang();
+$('lang-toggle').textContent=currentLang.toUpperCase();
+$('lang-toggle').addEventListener('click',()=>{
+  const i=LANGS.indexOf(currentLang);
+  currentLang=LANGS[(i+1)%LANGS.length];
+  localStorage.setItem(LANG_KEY,currentLang);
+  $('lang-toggle').textContent=currentLang.toUpperCase();
+  applyLang();
+  render();
+});
 
 render();
 calcPrayerTimes();
@@ -1149,7 +1159,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v8';
+  const APP_VERSION = '20261211v9';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
