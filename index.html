@@ -96,7 +96,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 
 .task-inner {
   position: relative; display: flex; align-items: center; gap: 14px; padding: 16px;
-  background: var(--bg-card); border-radius: var(--radius); transition: transform 0.15s ease; z-index: 1; touch-action: pan-y;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); transition: transform 0.15s ease; z-index: 1; touch-action: pan-y;
 }
 .task.done .task-inner { opacity: 0.5; }
 
@@ -163,10 +163,10 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .modal-overlay.visible { background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .modal {
   width: 100%; max-width: 480px; background: var(--bg-card); border-radius: 24px 24px 0 0;
-  padding: 28px 24px calc(env(safe-area-inset-bottom, 6px) + 10px);
+  padding: 28px 24px calc(env(safe-area-inset-bottom, 10px) + 14px);
   transform: translateY(100%); opacity: 0;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
-  box-shadow: 0 -8px 40px rgba(0,0,0,0.4);
+  box-shadow: 0 -12px 48px rgba(0,0,0,0.5); border-top: 1px solid var(--border);
 }
 .modal-overlay.visible .modal { transform: translateY(0); opacity: 1; }
 .modal-overlay.closing .modal { transform: translateY(100%); opacity: 0; transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), opacity 0.25s ease; }
@@ -205,13 +205,13 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 
 .bottom-bar {
   position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
-  padding: 4px 24px 4px;
+  padding: 10px 24px calc(env(safe-area-inset-bottom, 16px) + 16px);
   display: flex; justify-content: center; gap: 12px;
-  background: var(--bg); z-index: 5;
+  background: linear-gradient(to top, var(--bg) 70%, transparent); z-index: 5;
 }
 .bar-btn {
-  padding: 8px 18px; border: 1.5px solid var(--border); border-radius: 100px; background: none;
-  color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+  padding: 10px 22px; border: 1.5px solid var(--border); border-radius: 100px; background: none;
+  color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s;
 }
 .bar-btn:active { transform: scale(0.95); }
 .bar-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
@@ -234,8 +234,8 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .city-edit { padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font: inherit; font-size: 16px; outline: none; width: 120px; }
 .city-edit:focus { border-color: var(--accent); }
 .section-label.adhkar-lbl { color: #818cf8; }
-.nav-fabs { position: fixed; bottom: 40px; right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
-.nav-fab { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.4); transition: transform 0.15s; -webkit-tap-highlight-color: transparent; }
+.nav-fabs { position: fixed; bottom: calc(env(safe-area-inset-bottom, 16px) + 56px); right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
+.nav-fab { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.5); transition: transform 0.15s, box-shadow 0.15s; -webkit-tap-highlight-color: transparent; }
 .nav-fab:active { transform: scale(0.88); }
 .nav-fab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nav-fab.adhkar-fab svg { stroke: #818cf8; }
@@ -247,10 +247,10 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .times-val { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--text-secondary); }
 .times-row.next .times-name, .times-row.next .times-val { color:var(--accent); font-weight:700; }
 
-#splash { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.8s ease; }
+#splash { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 1s ease; }
 #splash.fade-out { opacity: 0; pointer-events: none; }
-.splash-bismillah { font-size: 32px; color: var(--accent); direction: rtl; }
-.splash-sub { font-size: 14px; color: var(--text-secondary); margin-top: 12px; }
+.splash-bismillah { font-size: 34px; color: var(--accent); direction: rtl; letter-spacing: 1px; text-shadow: 0 0 24px var(--accent-glow); }
+.splash-sub { font-size: 13px; color: var(--text-secondary); margin-top: 14px; letter-spacing: 0.5px; font-weight: 500; }
 .empty-quote { font-size: 17px; font-weight: 500; line-height: 1.5; color: var(--text); font-style: italic; margin-bottom: 10px; }
 .empty-imam { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
 .cat-row { display: flex; gap: 6px; padding: 6px 24px 12px; flex-shrink: 0; }
@@ -1149,7 +1149,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v7';
+  const APP_VERSION = '20261211v8';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
@@ -1167,7 +1167,7 @@ cloudInit();
   const EMAILJS_PK='1MYiJCo0H4Wt4Uzx2';
   const EMAILJS_SVC='service_mkqbd5k';
   const EMAILJS_TPL='template_ruy84cw';
-  const BASE_URL='https://creativprinter.github.io/tagesplan/';
+  const BASE_URL=location.origin+location.pathname;
   function setCookie(n,v,days){document.cookie=n+'='+v+';path=/;max-age='+(days*86400)+';SameSite=Lax';}
   function getCookie(n){const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?m[1]:null;}
   function grantAccess(){localStorage.setItem(GATE_KEY,'granted');setCookie(GATE_KEY,'granted',365);}
@@ -1193,18 +1193,25 @@ cloudInit();
   if(localStorage.getItem(GATE_KEY)==='granted'||getCookie(GATE_KEY)==='granted'){grantAccess();return;}
   const overlay=document.createElement('div');
   overlay.id='access-gate';
-  overlay.innerHTML='<div style="background:var(--bg-card);border-radius:var(--radius);padding:32px 24px;max-width:360px;width:90%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,0.5);">'+
-    '<div style="font-size:28px;margin-bottom:12px;">&#128274;</div>'+
-    '<h2 style="color:var(--text);font-size:20px;margin-bottom:8px;">Zugang anfordern</h2>'+
-    '<p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">Gib deine E-Mail ein. Du erhaeltst einen Bestaetigungslink.</p>'+
+  var gateTexts={
+    de:{title:'Zugang anfordern',desc:'Gib deine E-Mail ein. Du erhaeltst einen Bestaetigungslink.',ph:'deine@email.de',btn:'Bestaetigungslink senden',sending:'Sende...',sent:'Bestaetigungslink wurde an deine E-Mail gesendet! Pruefe dein Postfach.',invalid:'Bitte gib eine gueltige E-Mail ein.',error:'Fehler beim Senden. Bitte versuche es spaeter.'},
+    ar:{title:'طلب الوصول',desc:'أدخل بريدك الإلكتروني. ستتلقى رابط تأكيد.',ph:'بريدك@email.com',btn:'إرسال رابط التأكيد',sending:'جارٍ الإرسال...',sent:'تم إرسال رابط التأكيد! تحقق من بريدك.',invalid:'يرجى إدخال بريد إلكتروني صحيح.',error:'خطأ في الإرسال. حاول لاحقاً.'},
+    ru:{title:'Запросить доступ',desc:'Введите email. Вы получите ссылку для подтверждения.',ph:'ваш@email.com',btn:'Отправить ссылку',sending:'Отправка...',sent:'Ссылка отправлена! Проверьте почту.',invalid:'Введите корректный email.',error:'Ошибка. Попробуйте позже.'}
+  };
+  var gateLang='de';
+  function gt(k){return gateTexts[gateLang][k]||gateTexts.de[k];}
+  overlay.innerHTML='<div style="background:var(--bg-card);border-radius:20px;padding:36px 28px;max-width:360px;width:90%;text-align:center;box-shadow:0 12px 48px rgba(0,0,0,0.6);border:1px solid var(--border);">'+
+    '<div style="width:56px;height:56px;border-radius:50%;background:var(--accent-dim);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><span style="font-size:24px;">&#128274;</span></div>'+
+    '<h2 id="gate-title" style="color:var(--text);font-size:20px;font-weight:700;margin-bottom:6px;letter-spacing:-0.3px;">'+gt('title')+'</h2>'+
+    '<p id="gate-desc" style="color:var(--text-secondary);font-size:13px;line-height:1.5;margin-bottom:20px;">'+gt('desc')+'</p>'+
     '<div class="gate-lang-row">'+
     '<button class="gate-lang-btn active" data-lang="de">DE</button>'+
     '<button class="gate-lang-btn" data-lang="ar">AR</button>'+
     '<button class="gate-lang-btn" data-lang="ru">RU</button>'+
     '</div>'+
-    '<input id="gate-email" type="email" placeholder="deine@email.de" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;margin-bottom:12px;outline:none;">'+
-    '<button id="gate-submit" style="width:100%;padding:12px;border-radius:10px;border:none;background:var(--accent);color:#0f0f0e;font-weight:600;font-size:15px;cursor:pointer;">Bestaetigungslink senden</button>'+
-    '<p id="gate-msg" style="color:var(--danger);font-size:13px;margin-top:12px;display:none;"></p>'+
+    '<input id="gate-email" type="email" placeholder="'+gt('ph')+'" style="width:100%;padding:14px 16px;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;margin-bottom:14px;outline:none;transition:border-color 0.2s;">'+
+    '<button id="gate-submit" style="width:100%;padding:14px;border-radius:var(--radius);border:none;background:var(--accent);color:#0f0f0e;font-weight:700;font-size:15px;cursor:pointer;transition:transform 0.15s,opacity 0.15s;letter-spacing:-0.2px;">'+gt('btn')+'</button>'+
+    '<p id="gate-msg" style="color:var(--danger);font-size:13px;margin-top:14px;display:none;line-height:1.4;"></p>'+
     '</div>';
   overlay.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;';
   document.body.appendChild(overlay);
@@ -1216,18 +1223,22 @@ cloudInit();
     const h=await crypto.subtle.digest('SHA-256',buf);
     return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
   }
-  var gateLang='de';
   document.querySelectorAll('.gate-lang-btn').forEach(b=>{
     b.addEventListener('click',()=>{
       document.querySelectorAll('.gate-lang-btn').forEach(x=>x.classList.remove('active'));
       b.classList.add('active');
       gateLang=b.dataset.lang;
+      document.getElementById('gate-title').textContent=gt('title');
+      document.getElementById('gate-desc').textContent=gt('desc');
+      $('gate-email').placeholder=gt('ph');
+      $('gate-submit').textContent=gt('btn');
+      document.documentElement.dir=gateLang==='ar'?'rtl':'ltr';
     });
   });
   $('gate-submit').addEventListener('click', async()=>{
     const email=$('gate-email').value.trim();
-    if(!email||!email.includes('@')){$('gate-msg').textContent='Bitte gib eine gueltige E-Mail ein.';$('gate-msg').style.display='block';return;}
-    $('gate-submit').textContent='Sende...';$('gate-submit').disabled=true;
+    if(!email||!email.includes('@')){$('gate-msg').textContent=gt('invalid');$('gate-msg').style.display='block';return;}
+    $('gate-submit').textContent=gt('sending');$('gate-submit').disabled=true;
     try{
       const hash=await hashEmail(email);
       const link=BASE_URL+'?token='+hash+'&lang='+gateLang;
@@ -1237,14 +1248,14 @@ cloudInit();
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({service_id:EMAILJS_SVC,template_id:EMAILJS_TPL,user_id:EMAILJS_PK,template_params:{to_email:email,link:link}})
       });
-      $('gate-msg').textContent='Bestaetigungslink wurde an deine E-Mail gesendet! Pruefe dein Postfach.';
+      $('gate-msg').textContent=gt('sent');
       $('gate-msg').style.color='var(--accent)';
       $('gate-msg').style.display='block';
     }catch{
-      $('gate-msg').textContent='Fehler beim Senden. Bitte versuche es spaeter.';
+      $('gate-msg').textContent=gt('error');
       $('gate-msg').style.display='block';
     }
-    $('gate-submit').textContent='Bestaetigungslink senden';$('gate-submit').disabled=false;
+    $('gate-submit').textContent=gt('btn');$('gate-submit').disabled=false;
   });
   $('gate-email').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('gate-submit').click();}});
 })();
