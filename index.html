@@ -263,6 +263,12 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .lang-btn { border: none; background: var(--border); color: var(--text-secondary); font: inherit; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
 .lang-btn:active { transform: scale(0.92); }
 #nl-badge-frame { display: none !important; }
+.set-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin: 18px 0 8px; }
+.set-hint { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px; }
+.set-lang-row { display: flex; gap: 2px; background: var(--bg); border-radius: 10px; padding: 3px; }
+.set-lang-btn { flex: 1; padding: 10px 0; border: none; background: transparent; color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; }
+.set-lang-btn.active { background: var(--accent); color: #0f0f0e; }
+[lang="ar"] .empty-quote { font-style: normal; font-size: 19px; line-height: 1.9; }
 .gate-lang-row { display: flex; gap: 2px; background: var(--bg); border-radius: 8px; padding: 2px; margin-bottom: 20px; }
 .gate-lang-btn { flex: 1; padding: 6px 0; border: none; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
 .gate-lang-btn.active { background: var(--accent); color: #0f0f0e; }
@@ -351,7 +357,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
     </div>
     <div id="prayer-routine-list"></div>
     <div class="modal-actions" style="margin-top:16px">
-      <button class="modal-btn secondary" id="prayer-close">Schliessen</button>
+      <button class="modal-btn secondary" id="prayer-close">Schließen</button>
     </div>
   </div>
 </div>
@@ -361,7 +367,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
     <div class="modal-title">Adhkar</div>
     <div id="adhkar-list" style="margin-bottom:16px"></div>
     <div class="modal-actions">
-      <button class="modal-btn secondary" id="adhkar-close">Schliessen</button>
+      <button class="modal-btn secondary" id="adhkar-close">Schließen</button>
     </div>
   </div>
 </div>
@@ -377,7 +383,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
     </div>
     <div id="times-list"></div>
     <div class="modal-actions" style="margin-top:16px">
-      <button class="modal-btn secondary" id="times-close">Schliessen</button>
+      <button class="modal-btn secondary" id="times-close">Schließen</button>
     </div>
   </div>
 </div>
@@ -389,7 +395,29 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
     </div>
     <div id="routine-list"></div>
     <div class="modal-actions" style="margin-top:16px">
-      <button class="modal-btn secondary" id="routine-close">Schliessen</button>
+      <button class="modal-btn secondary" id="routine-close">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="settings-panel">
+  <div class="modal">
+    <div class="modal-title" id="settings-title">Einstellungen</div>
+    <div class="set-label" id="settings-lang-label">Sprache</div>
+    <div class="set-lang-row">
+      <button class="set-lang-btn" data-lang="de" lang="de">Deutsch</button>
+      <button class="set-lang-btn" data-lang="ar" lang="ar">العربية</button>
+      <button class="set-lang-btn" data-lang="ru" lang="ru">Русский</button>
+    </div>
+    <div class="set-label" id="settings-backup-label">Datensicherung</div>
+    <div class="set-hint" id="settings-hint"></div>
+    <div class="modal-actions" style="margin-bottom:10px">
+      <button class="modal-btn primary" id="backup-save">Sicherung speichern</button>
+      <button class="modal-btn secondary" id="backup-load">Sicherung laden</button>
+    </div>
+    <input type="file" id="backup-file" accept=".json,application/json" hidden>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" id="settings-close">Schließen</button>
     </div>
   </div>
 </div>
@@ -397,7 +425,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 <div class="bottom-bar">
   <button class="bar-btn active" id="tab-open">!</button>
   <button class="bar-btn" id="tab-done">&#10003;</button>
-  <button class="bar-btn danger hidden" id="clear-btn">Loeschen</button>
+  <button class="bar-btn danger hidden" id="clear-btn">Löschen</button>
 </div>
 
 <script>
@@ -421,10 +449,22 @@ const LANGS=['de','ar','ru'];
 const LANG_KEY='tagesplan_lang';
 let currentLang=localStorage.getItem(LANG_KEY)||'de';
 const T={
-  de:{title:'Tagesplan',placeholder:'Was steht an?',open:'!',done:'✓',clear:'Loeschen',reminder:'Erinnerung',cancel:'Abbrechen',remove:'Entfernen',save:'Speichern',close:'Schliessen',morgen:'Morgen-Adhkar',abend:'Abend-Adhkar',gebetszeiten:'Gebetszeiten',gate_title:'Zugang anfordern',gate_placeholder:'Deine E-Mail',gate_btn:'Bestaetigungslink senden',gate_sent:'Bestaetigungslink wurde an deine E-Mail gesendet!',gate_invalid:'Bitte gib eine gueltige E-Mail ein.',gate_error:'Fehler beim Senden.',cat_alle:'Alle',cat_arbeit:'Arbeit',cat_privat:'Privat',cat_deen:'Deen',tage:['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],monate:['Januar','Februar','Maerz','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']},
+  de:{title:'Tagesplan',placeholder:'Was steht an?',open:'!',done:'✓',clear:'Löschen',reminder:'Erinnerung',cancel:'Abbrechen',remove:'Entfernen',save:'Speichern',close:'Schließen',morgen:'Morgen-Adhkar',abend:'Abend-Adhkar',gebetszeiten:'Gebetszeiten',gate_title:'Zugang anfordern',gate_placeholder:'Deine E-Mail',gate_btn:'Bestätigungslink senden',gate_sent:'Bestätigungslink wurde an deine E-Mail gesendet!',gate_invalid:'Bitte gib eine gültige E-Mail ein.',gate_error:'Fehler beim Senden.',cat_alle:'Alle',cat_arbeit:'Arbeit',cat_privat:'Privat',cat_deen:'Deen',tage:['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],monate:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']},
   ar:{title:'خطة اليوم',placeholder:'ماذا عندك؟',open:'!',done:'✓',clear:'حذف',reminder:'تذكير',cancel:'إلغاء',remove:'حذف',save:'حفظ',close:'إغلاق',morgen:'أذكار الصباح',abend:'أذكار المساء',gebetszeiten:'مواقيت الصلاة',gate_title:'طلب الوصول',gate_placeholder:'بريدك الإلكتروني',gate_btn:'إرسال رابط التأكيد',gate_sent:'تم إرسال رابط التأكيد!',gate_invalid:'يرجى إدخال بريد إلكتروني صحيح.',gate_error:'خطأ في الإرسال.',cat_alle:'الكل',cat_arbeit:'عمل',cat_privat:'خاص',cat_deen:'دين',tage:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],monate:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']},
   ru:{title:'План дня',placeholder:'Что на повестке?',open:'!',done:'✓',clear:'Удалить',reminder:'Напоминание',cancel:'Отмена',remove:'Удалить',save:'Сохранить',close:'Закрыть',morgen:'Утренние азкары',abend:'Вечерние азкары',gebetszeiten:'Время намаза',gate_title:'Запросить доступ',gate_placeholder:'Ваш email',gate_btn:'Отправить ссылку',gate_sent:'Ссылка отправлена на вашу почту!',gate_invalid:'Введите корректный email.',gate_error:'Ошибка при отправке.',cat_alle:'Все',cat_arbeit:'Работа',cat_privat:'Личное',cat_deen:'Дин',tage:['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],monate:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']}
 };
+Object.assign(T.de,{splash:'Im Namen Allahs',remindedAt:'Erinnert um {t} Uhr',timeAt:'{t} Uhr',daily:'täglich',allDone:'Alhamdulillah',emptyDone:'Alles Lob gebührt Allah',notifTitle:'Tagesplan — Erinnerung',adhkar:'Adhkar',morgenTitle:'Morgen-Adhkar (as-Sabah)',abendTitle:'Abend-Adhkar (al-Masa)',settings:'Einstellungen',language:'Sprache',backup:'Datensicherung',backupHint:'Speichere deine Aufgaben als Datei, zum Beispiel vor einem Handywechsel.',backupSave:'Sicherung speichern',backupLoad:'Sicherung laden',backupConfirm:'Deine jetzigen Aufgaben werden durch die Sicherung ersetzt. Fortfahren?',backupDone:'Sicherung geladen',backupBad:'Diese Datei ist keine Tagesplan-Sicherung.'});
+Object.assign(T.ar,{splash:'باسم الله',remindedAt:'تم التذكير الساعة {t}',timeAt:'الساعة {t}',daily:'يوميًا',allDone:'الحمد لله',emptyDone:'الحمد لله رب العالمين',notifTitle:'خطة اليوم — تذكير',adhkar:'الأذكار',morgenTitle:'أذكار الصباح',abendTitle:'أذكار المساء',settings:'الإعدادات',language:'اللغة',backup:'النسخ الاحتياطي',backupHint:'احفظ مهامك في ملف، مثلاً قبل تغيير هاتفك.',backupSave:'حفظ نسخة',backupLoad:'استعادة نسخة',backupConfirm:'سيتم استبدال مهامك الحالية بالنسخة المحفوظة. هل تريد المتابعة؟',backupDone:'تمت استعادة النسخة',backupBad:'هذا الملف ليس نسخة من خطة اليوم.'});
+Object.assign(T.ru,{splash:'Во имя Аллаха',remindedAt:'Напомнено в {t}',timeAt:'{t}',daily:'ежедневно',allDone:'Альхамдулиллях',emptyDone:'Вся хвала Аллаху',notifTitle:'План дня — напоминание',adhkar:'Азкары',morgenTitle:'Утренние азкары',abendTitle:'Вечерние азкары',settings:'Настройки',language:'Язык',backup:'Резервная копия',backupHint:'Сохраните задачи в файл, например перед сменой телефона.',backupSave:'Сохранить копию',backupLoad:'Загрузить копию',backupConfirm:'Текущие задачи будут заменены копией. Продолжить?',backupDone:'Копия загружена',backupBad:'Этот файл не является копией Плана дня.'});
+// Stored names stay unchanged; these are only for display.
+const NAMES={
+  ar:{Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء',Astaghfirullah:'أستغفر الله',SubhanAllah:'سبحان الله',Alhamdulillah:'الحمد لله','Allahu Akbar':'الله أكبر','Ayat al-Kursi':'آية الكرسي','Al-Ikhlas':'سورة الإخلاص','Al-Falaq':'سورة الفلق','An-Nas':'سورة الناس','La ilaha illallah':'لا إله إلا الله'},
+  ru:{Fajr:'Фаджр',Dhuhr:'Зухр',Asr:'Аср',Maghrib:'Магриб',Isha:'Иша',Astaghfirullah:'Астагфируллах',SubhanAllah:'СубханАллах',Alhamdulillah:'Альхамдулиллях','Allahu Akbar':'Аллаху Акбар','Ayat al-Kursi':'Аят аль-Курси','Al-Ikhlas':'Аль-Ихляс','Al-Falaq':'Аль-Фаляк','An-Nas':'Ан-Нас','La ilaha illallah':'Ля иляха илляЛлах'},
+  de:{}
+};
+function nm(x){return (NAMES[currentLang]||{})[x]||x;}
+const CITY_DE={Goettingen:'Göttingen',Muenchen:'München',Koeln:'Köln',Duesseldorf:'Düsseldorf',Nuernberg:'Nürnberg',Muenster:'Münster','St. Poelten':'St. Pölten'};
+const LOCALES={de:'de-DE',ar:'ar-u-ca-gregory-nu-latn',ru:'ru-RU'};
 function t(key){return T[currentLang][key]||T.de[key]||key;}
 function CAT_LABELS_FN(){return{arbeit:t('cat_arbeit'),privat:t('cat_privat'),deen:t('cat_deen')};}
 const CAT_LABELS = {arbeit:'Arbeit',privat:'Privat',deen:'Deen'};
@@ -805,9 +845,8 @@ const repeatSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function render() {
   const data = load();
   const now2=new Date();
-  const tage=t('tage');
-  const monate=t('monate');
-  $('hijri-line').textContent=tage[now2.getDay()]+', '+now2.getDate()+'. '+monate[now2.getMonth()]+' '+now2.getFullYear();
+  const dl=new Intl.DateTimeFormat(LOCALES[currentLang],{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now2);
+  $('hijri-line').textContent=dl.charAt(0).toUpperCase()+dl.slice(1);
   updateProgress(data.tasks.filter(t=>t.group!=='sabah'&&t.group!=='masa'));
   let tasks = data.tasks;
   if (filter==='open') tasks = tasks.filter(t => !t.done);
@@ -819,14 +858,15 @@ function render() {
   if (own.length === 0) {
     const allDone = data.tasks.length>0 && data.tasks.every(t=>t.done);
     if (filter==='open' && allDone) {
-      listEl.innerHTML = '<div class="empty"><div class="empty-title">alhamdulillah</div></div>';
+      listEl.innerHTML = '<div class="empty"><div class="empty-title">'+t('allDone')+'</div></div>';
     } else if (filter==='done') {
-      listEl.innerHTML = '<div class="empty"><div class="empty-title">Alles Lob gebuehrt Allah</div></div>';
+      listEl.innerHTML = '<div class="empty"><div class="empty-title">'+t('emptyDone')+'</div></div>';
     } else {
       const now = new Date();
       const slot = Math.floor((now.getTime() - new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()) / 1800000);
       const q = IMAM_QUOTES[slot % IMAM_QUOTES.length];
-      listEl.innerHTML = '<div class="empty"><div class="empty-quote">„'+q.t+'"</div><div class="empty-imam">— '+q.i+'</div></div>';
+      const qm=currentLang==='de'?['„','“']:['«','»'];
+      listEl.innerHTML = '<div class="empty"><div class="empty-quote" dir="auto">'+qm[0]+q.t+qm[1]+'</div><div class="empty-imam">— '+q.i+'</div></div>';
     }
   } else {
     own.forEach(t => listEl.appendChild(makeTask(t)));
@@ -834,7 +874,7 @@ function render() {
   const pl=$('prayer-list'), al=$('adhkar-list');
   if(pl){const np=nextPrayerName(),pr=data.tasks.filter(t=>t.recurring&&t.group==='prayer');pl.innerHTML='';const g=document.createElement('div');g.className='rec-group';pr.forEach(t=>g.appendChild(makeRec(t,np)));pl.appendChild(g);}
   if(al){const ad=data.tasks.filter(t=>t.recurring&&t.group==='adhkar');al.innerHTML='';const g=document.createElement('div');g.className='rec-group';ad.forEach(t=>g.appendChild(makeRec(t)));al.appendChild(g);}
-  if($('routine-panel').classList.contains('open')){const h=new Date().getHours(),grp=h<15?'sabah':'masa';const rt=$('routine-title');if(rt)rt.textContent=h<15?'Morgen-Adhkar (as-Sabah)':'Abend-Adhkar (al-Masa)';const rl=$('routine-list');if(rl){const ri=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const rg=document.createElement('div');rg.className='rec-group';ri.forEach(t=>rg.appendChild(makeRec(t)));rl.appendChild(rg);}}
+  if($('routine-panel').classList.contains('open')){const h=new Date().getHours(),grp=h<15?'sabah':'masa';const rt=$('routine-title');if(rt)rt.textContent=t(h<15?'morgenTitle':'abendTitle');const rl=$('routine-list');if(rl){const ri=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const rg=document.createElement('div');rg.className='rec-group';ri.forEach(t=>rg.appendChild(makeRec(t)));rl.appendChild(rg);}}
 }
 
 function addLabel(text) {
@@ -851,7 +891,7 @@ function makeRec(task, np) {
   cb.addEventListener('click', () => toggle(task.id));
   const txt = document.createElement('div');
   txt.className = 'rec-text';
-  txt.textContent = task.text;
+  txt.textContent = nm(task.text);
   row.appendChild(cb);
   row.appendChild(txt);
   const pt = prayerTimes[task.text];
@@ -910,7 +950,7 @@ function makeTask(task) {
   if (task.recurring && !task.target) {
     const sub = document.createElement('div');
     sub.className = 'task-sub recurring-tag';
-    sub.innerHTML = repeatSvg + ' <span>taeglich</span>';
+    sub.innerHTML = repeatSvg + ' <span>'+t('daily')+'</span>';
     content.appendChild(sub);
   }
 
@@ -924,7 +964,7 @@ function makeTask(task) {
   if (task.reminder && !task.done) {
     const info = document.createElement('div');
     info.className = 'task-reminder-info'+(task.reminded?' fired':'');
-    info.innerHTML = bellSvg+'<span>'+(task.reminded?'Erinnert um ':'')+task.reminder+' Uhr</span>';
+    info.innerHTML = bellSvg+'<span>'+t(task.reminded?'remindedAt':'timeAt').replace('{t}',task.reminder)+'</span>';
     content.appendChild(info);
   }
 
@@ -1011,7 +1051,7 @@ $('toast-close').addEventListener('click',()=>toast.classList.remove('show'));
 
 function fireNotification(task) {
   showToast(task.text);
-  if(typeof Notification!=='undefined'&&Notification.permission==='granted') try{new Notification('Tagesplan — Erinnerung',{body:task.text,icon:'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27108%27 fill=%27%230f0f0e%27/%3E%3Cline x1=%27256%27 y1=%27110%27 x2=%27256%27 y2=%27400%27 stroke=%27%234ade80%27 stroke-width=%2730%27 stroke-linecap=%27round%27/%3E%3C/svg%3E',tag:'tagesplan-'+task.id});}catch{}
+  if(typeof Notification!=='undefined'&&Notification.permission==='granted') try{new Notification(t('notifTitle'),{body:task.text,icon:'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27108%27 fill=%27%230f0f0e%27/%3E%3Cline x1=%27256%27 y1=%27110%27 x2=%27256%27 y2=%27400%27 stroke=%27%234ade80%27 stroke-width=%2730%27 stroke-linecap=%27round%27/%3E%3C/svg%3E',tag:'tagesplan-'+task.id});}catch{}
   try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch{}
 }
 function checkReminders() {
@@ -1062,17 +1102,87 @@ function applyLang(){
     if(sp)b.appendChild(sp);
     b.appendChild(document.createTextNode(c?t('cat_'+c):t('cat_alle')));
   });
+  document.querySelector('.toast-title').textContent=t('reminder');
+  document.querySelector('#prayer-panel .modal-title').textContent=t('abendTitle');
+  document.querySelector('#adhkar-panel .modal-title').textContent=t('adhkar');
+  document.querySelector('#times-panel .modal-title').textContent=t('gebetszeiten');
+  const sp=document.querySelector('.splash-sub'); if(sp) sp.textContent=t('splash');
+  $('nav-routine').title=t('adhkar'); $('nav-prayer').title=t('abend'); $('nav-times').title=t('gebetszeiten');
+  $('settings-title').textContent=t('settings');
+  $('settings-lang-label').textContent=t('language');
+  $('settings-backup-label').textContent=t('backup');
+  $('settings-hint').textContent=t('backupHint');
+  $('backup-save').textContent=t('backupSave');
+  $('backup-load').textContent=t('backupLoad');
+  $('settings-close').textContent=t('close');
+  $('lang-toggle').textContent=l.toUpperCase();
+  document.querySelectorAll('.set-lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===l));
+  document.title=t('title');
+  document.documentElement.lang=l;
   document.documentElement.dir=l==='ar'?'rtl':'ltr';
 }
 applyLang();
-$('lang-toggle').textContent=currentLang.toUpperCase();
-$('lang-toggle').addEventListener('click',()=>{
-  const i=LANGS.indexOf(currentLang);
-  currentLang=LANGS[(i+1)%LANGS.length];
+$('lang-toggle').addEventListener('click',()=>openPanel($('settings-panel')));
+$('settings-close').addEventListener('click',()=>closePanel($('settings-panel')));
+$('settings-panel').addEventListener('click',e=>{if(e.target===$('settings-panel'))closePanel($('settings-panel'));});
+document.querySelectorAll('.set-lang-btn').forEach(b=>b.addEventListener('click',()=>{
+  currentLang=b.dataset.lang;
   localStorage.setItem(LANG_KEY,currentLang);
-  $('lang-toggle').textContent=currentLang.toUpperCase();
   applyLang();
   render();
+}));
+
+function backupData(){
+  return {app:'tagesplan',version:1,exported:new Date().toISOString(),data:load(),lang:currentLang,city:localStorage.getItem('tagesplan_city'),coords:localStorage.getItem('tagesplan_coords')};
+}
+// Imported files are untrusted: rebuild every task from known fields only.
+function cleanBackup(o){
+  if(!o||o.app!=='tagesplan'||!o.data||!Array.isArray(o.data.tasks)) return null;
+  const tasks=[];
+  for(const x of o.data.tasks){
+    if(!x||typeof x.id!=='string'||typeof x.text!=='string') return null;
+    const c={id:x.id,text:x.text,done:!!x.done};
+    if(x.recurring) c.recurring=true;
+    if(['prayer','adhkar','sabah','masa'].includes(x.group)) c.group=x.group;
+    if(['arbeit','privat','deen'].includes(x.category)) c.category=x.category;
+    if(Number.isFinite(x.target)){c.target=x.target;c.counter=Number.isFinite(x.counter)?x.counter:0;}
+    if(typeof x.reminder==='string'&&/^\d\d:\d\d$/.test(x.reminder)){c.reminder=x.reminder;c.reminded=!!x.reminded;}
+    tasks.push(c);
+  }
+  const date=/^\d{4}-\d\d-\d\d$/.test(o.data.date)?o.data.date:todayKey();
+  return {date,tasks};
+}
+function restoreBackup(text){
+  let o=null; try{o=JSON.parse(text);}catch{}
+  const data=cleanBackup(o);
+  if(!data){showToast(t('backupBad'));return false;}
+  if(!confirm(t('backupConfirm'))) return false;
+  save(data);
+  if(LANGS.includes(o.lang)){currentLang=o.lang;localStorage.setItem(LANG_KEY,o.lang);}
+  if(typeof o.city==='string') localStorage.setItem('tagesplan_city',o.city);
+  if(typeof o.coords==='string') localStorage.setItem('tagesplan_coords',o.coords);
+  applyLang(); calcPrayerTimes(); render();
+  closePanel($('settings-panel'));
+  showToast(t('backupDone'));
+  return true;
+}
+$('backup-save').addEventListener('click',async()=>{
+  const name='tagesplan-sicherung-'+todayKey()+'.json';
+  const json=JSON.stringify(backupData(),null,2);
+  try{
+    const file=new File([json],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}
+  }catch(e){if(e&&e.name==='AbortError')return;}
+  const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download=name;
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('backup-load').addEventListener('click',()=>$('backup-file').click());
+$('backup-file').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(restoreBackup);
+  e.target.value='';
 });
 
 render();
@@ -1085,13 +1195,13 @@ $('nav-prayer').addEventListener('click', () => {
   openPanel($('prayer-panel'));
 });
 $('nav-times').addEventListener('click', () => {
-  $('times-city').textContent=getCity();
+  $('times-city').textContent=CITY_DE[getCity()]||getCity();
   const np=nextPrayerName(),tl=$('times-list');
   tl.innerHTML='';
   const g=document.createElement('div');g.className='rec-group';
   ['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach(n=>{
     const r=document.createElement('div');r.className='times-row'+(np===n?' next':'');
-    r.innerHTML='<span class="times-name">'+n+'</span><span class="times-val">'+(prayerTimes[n]||'--:--')+'</span>';
+    r.innerHTML='<span class="times-name">'+nm(n)+'</span><span class="times-val">'+(prayerTimes[n]||'--:--')+'</span>';
     g.appendChild(r);
   });
   tl.appendChild(g);openPanel($('times-panel'));
@@ -1102,7 +1212,7 @@ $('prayer-close').addEventListener('click', () => closePanel($('prayer-panel')))
 $('adhkar-close').addEventListener('click', () => closePanel($('adhkar-panel')));
 $('prayer-panel').addEventListener('click', e => { if(e.target===$('prayer-panel')) closePanel($('prayer-panel')); });
 $('adhkar-panel').addEventListener('click', e => { if(e.target===$('adhkar-panel')) closePanel($('adhkar-panel')); });
-$('nav-routine').addEventListener('click', () => { const h=new Date().getHours();$('routine-title').textContent=h<15?'Morgen-Adhkar (as-Sabah)':'Abend-Adhkar (al-Masa)';const data=load(),grp=h<15?'sabah':'masa',rl=$('routine-list'),items=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const g=document.createElement('div');g.className='rec-group';items.forEach(t=>g.appendChild(makeRec(t)));rl.appendChild(g);openPanel($('routine-panel')); });
+$('nav-routine').addEventListener('click', () => { const h=new Date().getHours();$('routine-title').textContent=t(h<15?'morgenTitle':'abendTitle');const data=load(),grp=h<15?'sabah':'masa',rl=$('routine-list'),items=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const g=document.createElement('div');g.className='rec-group';items.forEach(t=>g.appendChild(makeRec(t)));rl.appendChild(g);openPanel($('routine-panel')); });
 $('routine-close').addEventListener('click', () => closePanel($('routine-panel')));
 $('routine-panel').addEventListener('click', e => { if(e.target===$('routine-panel')) closePanel($('routine-panel')); });
 if($('city-row')) $('city-row').addEventListener('click', () => {
@@ -1159,7 +1269,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v11';
+  const APP_VERSION = '20261211v12';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
@@ -1204,7 +1314,7 @@ cloudInit();
   const overlay=document.createElement('div');
   overlay.id='access-gate';
   var gateTexts={
-    de:{title:'Zugang anfordern',desc:'Gib deine E-Mail ein. Du erhaeltst einen Bestaetigungslink.',ph:'deine@email.de',btn:'Bestaetigungslink senden',sending:'Sende...',sent:'Bestaetigungslink wurde an deine E-Mail gesendet! Pruefe dein Postfach.',invalid:'Bitte gib eine gueltige E-Mail ein.',error:'Fehler beim Senden. Bitte versuche es spaeter.'},
+    de:{title:'Zugang anfordern',desc:'Gib deine E-Mail ein. Du erhältst einen Bestätigungslink.',ph:'deine@email.de',btn:'Bestätigungslink senden',sending:'Sende...',sent:'Bestätigungslink wurde an deine E-Mail gesendet! Prüfe dein Postfach.',invalid:'Bitte gib eine gültige E-Mail ein.',error:'Fehler beim Senden. Bitte versuche es später.'},
     ar:{title:'طلب الوصول',desc:'أدخل بريدك الإلكتروني. ستتلقى رابط تأكيد.',ph:'بريدك@email.com',btn:'إرسال رابط التأكيد',sending:'جارٍ الإرسال...',sent:'تم إرسال رابط التأكيد! تحقق من بريدك.',invalid:'يرجى إدخال بريد إلكتروني صحيح.',error:'خطأ في الإرسال. حاول لاحقاً.'},
     ru:{title:'Запросить доступ',desc:'Введите email. Вы получите ссылку для подтверждения.',ph:'ваш@email.com',btn:'Отправить ссылку',sending:'Отправка...',sent:'Ссылка отправлена! Проверьте почту.',invalid:'Введите корректный email.',error:'Ошибка. Попробуйте позже.'}
   };
