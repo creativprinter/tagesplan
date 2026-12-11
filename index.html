@@ -254,6 +254,8 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .cat-btn .cdot { width: 7px; height: 7px; border-radius: 50%; background: var(--c-col); }
 .cat-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; margin-top: 3px; }
 .cat-tag .cdot { width: 6px; height: 6px; border-radius: 50%; }
+.lang-btn { border: none; background: var(--border); color: var(--text-secondary); font: inherit; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
+.lang-btn:active { transform: scale(0.92); }
 </style>
 </head>
 <body>
@@ -269,6 +271,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
       <h1>Tagesplan</h1>
       <div class="hijri-line" id="hijri-line"></div>
     </div>
+    <button class="lang-btn" id="lang-btn" title="Sprache wechseln">DE</button>
     <div class="progress-wrap" id="progress-wrap">
       <svg class="progress-ring" viewBox="0 0 52 52">
         <circle class="progress-ring-bg" cx="26" cy="26" r="22"/>
@@ -403,8 +406,18 @@ const circumference = 2 * Math.PI * 22;
 let filter = 'open';
 let editingTaskId = null;
 let selectedCat = '';
-const CAT_LABELS = {arbeit:'Arbeit',privat:'Privat',deen:'Deen'};
 const CAT_COLORS = {arbeit:'#60a5fa',privat:'#a78bfa',deen:'#4ade80'};
+const LANGS=['de','ar','ru'];
+const LANG_KEY='tagesplan_lang';
+let currentLang=localStorage.getItem(LANG_KEY)||'de';
+const T={
+  de:{title:'Tagesplan',placeholder:'Was steht an?',open:'!',done:'✓',clear:'Loeschen',reminder:'Erinnerung',cancel:'Abbrechen',remove:'Entfernen',save:'Speichern',close:'Schliessen',morgen:'Morgen-Adhkar',abend:'Abend-Adhkar',gebetszeiten:'Gebetszeiten',gate_title:'Zugang anfordern',gate_placeholder:'Deine E-Mail',gate_btn:'Bestaetigungslink senden',gate_sent:'Bestaetigungslink wurde an deine E-Mail gesendet!',gate_invalid:'Bitte gib eine gueltige E-Mail ein.',gate_error:'Fehler beim Senden.',cat_alle:'Alle',cat_arbeit:'Arbeit',cat_privat:'Privat',cat_deen:'Deen',tage:['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],monate:['Januar','Februar','Maerz','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']},
+  ar:{title:'خطة اليوم',placeholder:'ماذا عندك؟',open:'!',done:'✓',clear:'حذف',reminder:'تذكير',cancel:'إلغاء',remove:'حذف',save:'حفظ',close:'إغلاق',morgen:'أذكار الصباح',abend:'أذكار المساء',gebetszeiten:'مواقيت الصلاة',gate_title:'طلب الوصول',gate_placeholder:'بريدك الإلكتروني',gate_btn:'إرسال رابط التأكيد',gate_sent:'تم إرسال رابط التأكيد!',gate_invalid:'يرجى إدخال بريد إلكتروني صحيح.',gate_error:'خطأ في الإرسال.',cat_alle:'الكل',cat_arbeit:'عمل',cat_privat:'خاص',cat_deen:'دين',tage:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],monate:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']},
+  ru:{title:'План дня',placeholder:'Что на повестке?',open:'!',done:'✓',clear:'Удалить',reminder:'Напоминание',cancel:'Отмена',remove:'Удалить',save:'Сохранить',close:'Закрыть',morgen:'Утренние азкары',abend:'Вечерние азкары',gebetszeiten:'Время намаза',gate_title:'Запросить доступ',gate_placeholder:'Ваш email',gate_btn:'Отправить ссылку',gate_sent:'Ссылка отправлена на вашу почту!',gate_invalid:'Введите корректный email.',gate_error:'Ошибка при отправке.',cat_alle:'Все',cat_arbeit:'Работа',cat_privat:'Личное',cat_deen:'Дин',tage:['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],monate:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']}
+};
+function t(key){return T[currentLang][key]||T.de[key]||key;}
+function CAT_LABELS_FN(){return{arbeit:t('cat_arbeit'),privat:t('cat_privat'),deen:t('cat_deen')};}
+const CAT_LABELS = {arbeit:'Arbeit',privat:'Privat',deen:'Deen'};
 
 ring.style.strokeDasharray = circumference;
 
@@ -782,8 +795,8 @@ const repeatSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function render() {
   const data = load();
   const now2=new Date();
-  const tage=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
-  const monate=['Januar','Februar','Maerz','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const tage=t('tage');
+  const monate=t('monate');
   $('hijri-line').textContent=tage[now2.getDay()]+', '+now2.getDate()+'. '+monate[now2.getMonth()]+' '+now2.getFullYear();
   updateProgress(data.tasks.filter(t=>t.group!=='sabah'&&t.group!=='masa'));
   let tasks = data.tasks;
@@ -875,11 +888,12 @@ function makeTask(task) {
   txt.textContent = task.text;
   content.appendChild(txt);
 
-  if (task.category && CAT_LABELS[task.category]) {
+  if (task.category && CAT_COLORS[task.category]) {
+    const cl=CAT_LABELS_FN();
     const ct = document.createElement('div');
     ct.className = 'cat-tag';
     ct.style.color = CAT_COLORS[task.category];
-    ct.innerHTML = '<span class="cdot" style="background:'+CAT_COLORS[task.category]+'"></span>'+CAT_LABELS[task.category];
+    ct.innerHTML = '<span class="cdot" style="background:'+CAT_COLORS[task.category]+'"></span>'+(cl[task.category]||task.category);
     content.appendChild(ct);
   }
 
@@ -979,12 +993,13 @@ function requestNotifPermission() {
   if(typeof Notification==='undefined') return;
   if(Notification.permission==='default') Notification.requestPermission();
 }
+requestNotifPermission();
 function showToast(text) { $('toast-body').textContent=text; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),8000); }
 $('toast-close').addEventListener('click',()=>toast.classList.remove('show'));
 
 function fireNotification(task) {
   showToast(task.text);
-  if(typeof Notification!=='undefined'&&Notification.permission==='granted') try{new Notification('Tagesplan',{body:task.text});}catch{}
+  if(typeof Notification!=='undefined'&&Notification.permission==='granted') try{new Notification('Tagesplan — Erinnerung',{body:task.text,icon:'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27108%27 fill=%27%230f0f0e%27/%3E%3Cline x1=%27256%27 y1=%27110%27 x2=%27256%27 y2=%27400%27 stroke=%27%234ade80%27 stroke-width=%2730%27 stroke-linecap=%27round%27/%3E%3C/svg%3E',tag:'tagesplan-'+task.id});}catch{}
   try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch{}
 }
 function checkReminders() {
@@ -1012,6 +1027,39 @@ $('tab-open').addEventListener('click',()=>{filter='open';setActiveTab();listEl.
 $('tab-done').addEventListener('click',()=>{filter='done';setActiveTab();listEl.innerHTML='';render();});
 document.querySelectorAll('.cat-btn').forEach(b=>{b.addEventListener('click',()=>{selectedCat=b.dataset.cat;document.querySelectorAll('.cat-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');render();});});
 clearBtn.addEventListener('click',clearDone);
+
+function applyLang(){
+  const l=currentLang;
+  $('lang-btn').textContent=l.toUpperCase();
+  document.querySelector('h1').textContent=t('title');
+  input.placeholder=t('placeholder');
+  $('tab-open').textContent=t('open');
+  $('tab-done').innerHTML='&#10003;';
+  clearBtn.textContent=t('clear');
+  document.querySelector('#modal .modal-title').textContent=t('reminder');
+  $('modal-cancel').textContent=t('cancel');
+  $('modal-remove').textContent=t('remove');
+  $('modal-save').textContent=t('save');
+  $('prayer-close').textContent=t('close');
+  $('adhkar-close').textContent=t('close');
+  $('times-close').textContent=t('close');
+  $('routine-close').textContent=t('close');
+  document.querySelectorAll('.cat-btn').forEach(b=>{
+    const c=b.dataset.cat;
+    const sp=b.querySelector('.cdot');
+    b.textContent='';
+    if(sp)b.appendChild(sp);
+    b.appendChild(document.createTextNode(c?t('cat_'+c):t('cat_alle')));
+  });
+  document.documentElement.dir=l==='ar'?'rtl':'ltr';
+}
+$('lang-btn').addEventListener('click',()=>{
+  const i=LANGS.indexOf(currentLang);
+  currentLang=LANGS[(i+1)%LANGS.length];
+  localStorage.setItem(LANG_KEY,currentLang);
+  applyLang();render();
+});
+applyLang();
 
 render();
 calcPrayerTimes();
@@ -1096,7 +1144,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v1';
+  const APP_VERSION = '20261211v2';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
