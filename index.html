@@ -262,6 +262,10 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .cat-tag .cdot { width: 6px; height: 6px; border-radius: 50%; }
 .lang-btn { border: none; background: var(--border); color: var(--text-secondary); font: inherit; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
 .lang-btn:active { transform: scale(0.92); }
+#nl-badge-frame { display: none !important; }
+.gate-lang-row { display: flex; gap: 2px; background: var(--bg); border-radius: 8px; padding: 2px; margin-bottom: 20px; }
+.gate-lang-btn { flex: 1; padding: 6px 0; border: none; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+.gate-lang-btn.active { background: var(--accent); color: #0f0f0e; }
 </style>
 </head>
 <body>
@@ -277,7 +281,6 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
       <h1>Tagesplan</h1>
       <div class="hijri-line" id="hijri-line"></div>
     </div>
-    <button class="lang-btn" id="lang-btn" title="Sprache wechseln">DE</button>
     <div class="progress-wrap" id="progress-wrap">
       <svg class="progress-ring" viewBox="0 0 52 52">
         <circle class="progress-ring-bg" cx="26" cy="26" r="22"/>
@@ -1038,7 +1041,6 @@ clearBtn.addEventListener('click',clearDone);
 
 function applyLang(){
   const l=currentLang;
-  $('lang-btn').textContent=l.toUpperCase();
   document.querySelector('h1').textContent=t('title');
   input.placeholder=t('placeholder');
   $('tab-open').textContent=t('open');
@@ -1061,12 +1063,6 @@ function applyLang(){
   });
   document.documentElement.dir=l==='ar'?'rtl':'ltr';
 }
-$('lang-btn').addEventListener('click',()=>{
-  const i=LANGS.indexOf(currentLang);
-  currentLang=LANGS[(i+1)%LANGS.length];
-  localStorage.setItem(LANG_KEY,currentLang);
-  applyLang();render();
-});
 applyLang();
 
 render();
@@ -1153,7 +1149,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v6';
+  const APP_VERSION = '20261211v7';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
@@ -1186,6 +1182,8 @@ cloudInit();
         if(t===hash){
           grantAccess();
           localStorage.removeItem('tagesplan_pending_email');
+          var linkLang=params.get('lang');
+          if(linkLang&&['de','ar','ru'].includes(linkLang)){localStorage.setItem('tagesplan_lang',linkLang);}
           window.location.href=BASE_URL;
         }
       });
@@ -1199,6 +1197,11 @@ cloudInit();
     '<div style="font-size:28px;margin-bottom:12px;">&#128274;</div>'+
     '<h2 style="color:var(--text);font-size:20px;margin-bottom:8px;">Zugang anfordern</h2>'+
     '<p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">Gib deine E-Mail ein. Du erhaeltst einen Bestaetigungslink.</p>'+
+    '<div class="gate-lang-row">'+
+    '<button class="gate-lang-btn active" data-lang="de">DE</button>'+
+    '<button class="gate-lang-btn" data-lang="ar">AR</button>'+
+    '<button class="gate-lang-btn" data-lang="ru">RU</button>'+
+    '</div>'+
     '<input id="gate-email" type="email" placeholder="deine@email.de" style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;margin-bottom:12px;outline:none;">'+
     '<button id="gate-submit" style="width:100%;padding:12px;border-radius:10px;border:none;background:var(--accent);color:#0f0f0e;font-weight:600;font-size:15px;cursor:pointer;">Bestaetigungslink senden</button>'+
     '<p id="gate-msg" style="color:var(--danger);font-size:13px;margin-top:12px;display:none;"></p>'+
@@ -1213,13 +1216,21 @@ cloudInit();
     const h=await crypto.subtle.digest('SHA-256',buf);
     return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
   }
+  var gateLang='de';
+  document.querySelectorAll('.gate-lang-btn').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.gate-lang-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      gateLang=b.dataset.lang;
+    });
+  });
   $('gate-submit').addEventListener('click', async()=>{
     const email=$('gate-email').value.trim();
     if(!email||!email.includes('@')){$('gate-msg').textContent='Bitte gib eine gueltige E-Mail ein.';$('gate-msg').style.display='block';return;}
     $('gate-submit').textContent='Sende...';$('gate-submit').disabled=true;
     try{
       const hash=await hashEmail(email);
-      const link=BASE_URL+'?token='+hash;
+      const link=BASE_URL+'?token='+hash+'&lang='+gateLang;
       localStorage.setItem('tagesplan_pending_email',email.toLowerCase().trim());
       await fetch('https://api.emailjs.com/api/v1.0/email/send',{
         method:'POST',
