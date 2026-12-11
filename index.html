@@ -659,10 +659,11 @@ function nextPrayerName() {
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function todayKey() { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function isMonday() { return new Date().getDay() === 1; }
-function weekOf(ds) {
-  const d = new Date(ds+'T00:00:00'), j = new Date(d.getFullYear(),0,1), day = j.getDay()||7;
-  const s = new Date(j); s.setDate(j.getDate()+(1-day));
-  return Math.floor((d-s)/604800000);
+// Weeks run Monday to Sunday, also across New Year.
+function mondayOf(ds) {
+  const d = new Date(ds+'T00:00:00');
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  return d.toDateString();
 }
 
 function hijriParts() {
@@ -716,9 +717,11 @@ function load() {
     if (!raw) { const d = { date: todayKey(), tasks: [] }; seedRecurring(d.tasks); save(d); return d; }
     const data = JSON.parse(raw);
     if (data.date === todayKey()) { seedRecurring(data.tasks); save(data); return data; }
-    const sameWeek = weekOf(data.date)===weekOf(todayKey()) && new Date(data.date+'T00:00:00').getFullYear()===new Date().getFullYear();
+    const sameWeek = mondayOf(data.date)===mondayOf(todayKey());
     if (sameWeek) {
       data.date = todayKey();
+      // prayers and adhkar start fresh every day; own tasks stay
+      data.tasks.forEach(t => { if(t.recurring){ t.done=false; if(t.target) t.counter=0; } });
       seedRecurring(data.tasks);
       save(data);
       return data;
@@ -1130,6 +1133,10 @@ if($('city-row')) $('city-row').addEventListener('click', () => {
 document.querySelectorAll('.modal-overlay').forEach(el=>{el.classList.remove('open','visible','closing');});
 setInterval(checkReminders,30000);
 setInterval(refreshQuote,60000);
+let shownDay=todayKey();
+function refreshDay(){if(todayKey()!==shownDay){shownDay=todayKey();calcPrayerTimes();render();}}
+setInterval(refreshDay,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDay();refreshQuote();}});
 checkReminders();
 
 function cloudSave(){
@@ -1173,7 +1180,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v16';
+  const APP_VERSION = '20261211v17';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
