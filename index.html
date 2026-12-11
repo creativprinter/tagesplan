@@ -198,8 +198,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 
 .bottom-bar {
   position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
-  padding: 6px 24px;
-  padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  padding: 4px 24px 4px;
   display: flex; justify-content: center; gap: 12px;
   background: var(--bg); z-index: 5;
 }
@@ -228,7 +227,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .city-edit { padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font: inherit; font-size: 16px; outline: none; width: 120px; }
 .city-edit:focus { border-color: var(--accent); }
 .section-label.adhkar-lbl { color: #818cf8; }
-.nav-fabs { position: fixed; bottom: calc(max(6px, env(safe-area-inset-bottom, 0px)) + 44px); right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
+.nav-fabs { position: fixed; bottom: 40px; right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
 .nav-fab { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.4); transition: transform 0.15s; -webkit-tap-highlight-color: transparent; }
 .nav-fab:active { transform: scale(0.88); }
 .nav-fab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1144,7 +1143,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v4';
+  const APP_VERSION = '20261211v5';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
