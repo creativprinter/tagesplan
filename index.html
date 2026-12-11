@@ -155,15 +155,22 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .reminder-btn.has-reminder svg { stroke: var(--warn); }
 
 .modal-overlay {
-  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100;
-  align-items: flex-end; justify-content: center; backdrop-filter: blur(4px);
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0); z-index: 100;
+  align-items: flex-end; justify-content: center; backdrop-filter: blur(0px);
+  transition: background 0.35s ease, backdrop-filter 0.35s ease;
 }
 .modal-overlay.open { display: flex; }
+.modal-overlay.visible { background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .modal {
-  width: 100%; max-width: 480px; background: var(--bg-card); border-radius: 20px 20px 0 0;
-  padding: 24px 24px calc(env(safe-area-inset-bottom, 6px) + 6px); animation: modalSlideUp 0.25s ease;
+  width: 100%; max-width: 480px; background: var(--bg-card); border-radius: 24px 24px 0 0;
+  padding: 28px 24px calc(env(safe-area-inset-bottom, 6px) + 10px);
+  transform: translateY(100%); opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.4);
 }
-@keyframes modalSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-overlay.visible .modal { transform: translateY(0); opacity: 1; }
+.modal-overlay.closing .modal { transform: translateY(100%); opacity: 0; transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), opacity 0.25s ease; }
+.modal-overlay.closing { background: rgba(0,0,0,0); backdrop-filter: blur(0px); }
 .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
 .modal-task-name { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .time-picker-row { display: flex; gap: 12px; margin-bottom: 20px; }
@@ -970,10 +977,12 @@ function openReminder(id) {
   $('modal-task-name').textContent = task.text;
   $('reminder-time').value = task.reminder || roundedNextHour();
   $('modal-remove').style.display = task.reminder?'block':'none';
-  modal.classList.add('open');
+  openPanel(modal);
 }
 function roundedNextHour() { const d=new Date(); d.setMinutes(d.getMinutes()+30); d.setMinutes(0); return String(d.getHours()).padStart(2,'0')+':00'; }
-function closeModal() { modal.classList.remove('open'); editingTaskId=null; }
+function openPanel(el){ el.classList.remove('closing'); el.classList.add('open'); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('visible'))); }
+function closePanel(el,cb){ el.classList.add('closing'); el.classList.remove('visible'); setTimeout(()=>{ el.classList.remove('open','closing'); if(cb)cb(); },350); }
+function closeModal() { closePanel(modal,()=>{editingTaskId=null;}); }
 
 $('modal-cancel').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if(e.target===modal) closeModal(); });
@@ -1067,7 +1076,7 @@ $('nav-prayer').addEventListener('click', () => {
   render();
   const rl=$('prayer-routine-list');
   if(rl){const data=load(),items=data.tasks.filter(t=>t.recurring&&t.group==='masa');rl.innerHTML='';const rg=document.createElement('div');rg.className='rec-group';items.forEach(t=>rg.appendChild(makeRec(t)));rl.appendChild(rg);}
-  $('prayer-panel').classList.add('open');
+  openPanel($('prayer-panel'));
 });
 $('nav-times').addEventListener('click', () => {
   $('times-city').textContent=getCity();
@@ -1079,17 +1088,17 @@ $('nav-times').addEventListener('click', () => {
     r.innerHTML='<span class="times-name">'+n+'</span><span class="times-val">'+(prayerTimes[n]||'--:--')+'</span>';
     g.appendChild(r);
   });
-  tl.appendChild(g);$('times-panel').classList.add('open');
+  tl.appendChild(g);openPanel($('times-panel'));
 });
-$('times-close').addEventListener('click', () => $('times-panel').classList.remove('open'));
-$('times-panel').addEventListener('click', e => { if(e.target===$('times-panel')) $('times-panel').classList.remove('open'); });
-$('prayer-close').addEventListener('click', () => { $('prayer-panel').classList.remove('open'); });
-$('adhkar-close').addEventListener('click', () => $('adhkar-panel').classList.remove('open'));
-$('prayer-panel').addEventListener('click', e => { if(e.target===$('prayer-panel')) $('prayer-panel').classList.remove('open'); });
-$('adhkar-panel').addEventListener('click', e => { if(e.target===$('adhkar-panel')) $('adhkar-panel').classList.remove('open'); });
-$('nav-routine').addEventListener('click', () => { const h=new Date().getHours();$('routine-title').textContent=h<15?'Morgen-Adhkar (as-Sabah)':'Abend-Adhkar (al-Masa)';const data=load(),grp=h<15?'sabah':'masa',rl=$('routine-list'),items=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const g=document.createElement('div');g.className='rec-group';items.forEach(t=>g.appendChild(makeRec(t)));rl.appendChild(g);$('routine-panel').classList.add('open'); });
-$('routine-close').addEventListener('click', () => $('routine-panel').classList.remove('open'));
-$('routine-panel').addEventListener('click', e => { if(e.target===$('routine-panel')) $('routine-panel').classList.remove('open'); });
+$('times-close').addEventListener('click', () => closePanel($('times-panel')));
+$('times-panel').addEventListener('click', e => { if(e.target===$('times-panel')) closePanel($('times-panel')); });
+$('prayer-close').addEventListener('click', () => closePanel($('prayer-panel')));
+$('adhkar-close').addEventListener('click', () => closePanel($('adhkar-panel')));
+$('prayer-panel').addEventListener('click', e => { if(e.target===$('prayer-panel')) closePanel($('prayer-panel')); });
+$('adhkar-panel').addEventListener('click', e => { if(e.target===$('adhkar-panel')) closePanel($('adhkar-panel')); });
+$('nav-routine').addEventListener('click', () => { const h=new Date().getHours();$('routine-title').textContent=h<15?'Morgen-Adhkar (as-Sabah)':'Abend-Adhkar (al-Masa)';const data=load(),grp=h<15?'sabah':'masa',rl=$('routine-list'),items=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const g=document.createElement('div');g.className='rec-group';items.forEach(t=>g.appendChild(makeRec(t)));rl.appendChild(g);openPanel($('routine-panel')); });
+$('routine-close').addEventListener('click', () => closePanel($('routine-panel')));
+$('routine-panel').addEventListener('click', e => { if(e.target===$('routine-panel')) closePanel($('routine-panel')); });
 if($('city-row')) $('city-row').addEventListener('click', () => {
   const el = $('city-name'); if (!el || el.tagName === 'INPUT') return;
   const cur = el.textContent;
@@ -1099,6 +1108,7 @@ if($('city-row')) $('city-row').addEventListener('click', () => {
   inp.addEventListener('blur', done);
   inp.addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();inp.blur();} });
 });
+document.querySelectorAll('.modal-overlay').forEach(el=>{el.classList.remove('open','visible','closing');});
 setInterval(checkReminders,30000);
 checkReminders();
 
@@ -1143,7 +1153,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v5';
+  const APP_VERSION = '20261211v6';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
