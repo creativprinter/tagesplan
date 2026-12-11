@@ -1173,7 +1173,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v15';
+  const APP_VERSION = '20261211v16';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
@@ -1196,23 +1196,20 @@ cloudInit();
   function getCookie(n){const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?m[1]:null;}
   function grantAccess(){localStorage.setItem(GATE_KEY,'granted');setCookie(GATE_KEY,'granted',365);}
   const params=new URLSearchParams(location.search);
+  // The link carries its own check value, so it works on any device. This is not real protection without a server.
+  const SALT='tagesplan-zugang-v1';
   if(params.get('token')){
-    const t=params.get('token');
-    const stored=localStorage.getItem('tagesplan_pending_email');
-    if(stored){
-      const buf=new TextEncoder().encode(stored.toLowerCase().trim());
-      crypto.subtle.digest('SHA-256',buf).then(h=>{
-        const hash=Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
-        if(t===hash){
-          grantAccess();
-          localStorage.removeItem('tagesplan_pending_email');
-          var linkLang=params.get('lang');
-          if(linkLang&&['de','ar','ru'].includes(linkLang)){localStorage.setItem('tagesplan_lang',linkLang);}
-          window.location.href=BASE_URL;
-        }
-      });
-      return;
-    }
+    const tok=params.get('token');
+    hashEmail(SALT+tok).then(sig=>{
+      if(sig===params.get('c')){
+        grantAccess();
+        localStorage.removeItem('tagesplan_pending_email');
+        const linkLang=params.get('lang');
+        if(['de','ar','ru'].includes(linkLang)) localStorage.setItem('tagesplan_lang',linkLang);
+      }
+      location.replace(BASE_URL);
+    });
+    return;
   }
   if(localStorage.getItem(GATE_KEY)==='granted'||getCookie(GATE_KEY)==='granted'){grantAccess();return;}
   const overlay=document.createElement('div');
@@ -1265,7 +1262,7 @@ cloudInit();
     $('gate-submit').textContent=gt('sending');$('gate-submit').disabled=true;
     try{
       const hash=await hashEmail(email);
-      const link=BASE_URL+'?token='+hash+'&lang='+gateLang;
+      const link=BASE_URL+'?token='+hash+'&c='+await hashEmail(SALT+hash)+'&lang='+gateLang;
       localStorage.setItem('tagesplan_pending_email',email.toLowerCase().trim());
       const res=await fetch('https://api.emailjs.com/api/v1.0/email/send',{
         method:'POST',
