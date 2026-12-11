@@ -205,7 +205,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 
 .bottom-bar {
   position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
-  padding: 6px 24px env(safe-area-inset-bottom, 4px);
+  padding: 4px 24px 0;
   display: flex; justify-content: center; gap: 12px;
   background: linear-gradient(to top, var(--bg) 70%, transparent); z-index: 5;
 }
@@ -234,7 +234,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .city-edit { padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font: inherit; font-size: 16px; outline: none; width: 120px; }
 .city-edit:focus { border-color: var(--accent); }
 .section-label.adhkar-lbl { color: #818cf8; }
-.nav-fabs { position: fixed; bottom: calc(env(safe-area-inset-bottom, 4px) + 38px); right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
+.nav-fabs { position: fixed; bottom: 30px; right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
 .nav-fab { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.5); transition: transform 0.15s, box-shadow 0.15s; -webkit-tap-highlight-color: transparent; }
 .nav-fab:active { transform: scale(0.88); }
 .nav-fab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1159,7 +1159,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v10';
+  const APP_VERSION = '20261211v11';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
