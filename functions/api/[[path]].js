@@ -1,4 +1,4 @@
-import { json, randomHex, sha256, isAdmin, getDb, makeCookie, sessionFrom } from '../_lib/core.js';
+import { json, randomHex, sha256, isAdmin, getDb, makeCookie, clearCookie, sessionStatus, sessionFrom } from '../_lib/core.js';
 
 const MAX_DOC = 200000;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,120}\.[^\s@]{2,}$/;
@@ -64,8 +64,10 @@ async function status(ctx) {
 
 async function data(ctx) {
   const { request, env } = ctx;
-  const session = await sessionFrom(request, env);
-  if (!session) return json({ error: 'auth' }, 401);
+  const s = await sessionStatus(request, env);
+  if (s.state === 'unavailable') return json({ error: 'unavailable' }, 503);
+  if (s.state !== 'ok') return json({ error: 'auth' }, 401);
+  const session = s.session;
   const db = await getDb(env);
 
   if (request.method === 'GET') {
@@ -86,6 +88,29 @@ async function data(ctx) {
     return json({ updated });
   }
 
+  return json({ error: 'method' }, 405);
+}
+
+// Cloudflare knows the rough location of every visitor, so no permission prompt is needed.
+function where({ request }) {
+  const cf = request.cf || {};
+  const lat = parseFloat(cf.latitude);
+  const lon = parseFloat(cf.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return json({});
+  return json({ lat, lon, city: String(cf.city || '').slice(0, 80), country: String(cf.country || '').slice(0, 2) });
+}
+
+async function me(ctx) {
+  const { request, env } = ctx;
+  const s = await sessionStatus(request, env);
+  if (s.state === 'unavailable') return json({ error: 'unavailable' }, 503);
+  if (s.state !== 'ok') return json({ error: 'auth' }, 401);
+  if (request.method === 'GET') return json({ email: s.session.email, name: s.session.name || '' });
+  if (request.method === 'DELETE') {
+    const db = await getDb(env);
+    await db.batch([db.prepare('DELETE FROM users WHERE email = ?').bind(s.session.email), db.prepare('DELETE FROM requests WHERE email = ?').bind(s.session.email)]);
+    return json({ ok: true }, 200, { 'set-cookie': clearCookie() });
+  }
   return json({ error: 'method' }, 405);
 }
 
@@ -143,6 +168,9 @@ export async function onRequest(ctx) {
     if (route === 'request' && request.method === 'POST') return await requestAccess(ctx);
     if (route === 'status' && request.method === 'GET') return await status(ctx);
     if (route === 'data') return await data(ctx);
+    if (route === 'where' && request.method === 'GET') return where(ctx);
+    if (route === 'me') return await me(ctx);
+    if (route === 'logout' && request.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': clearCookie() });
     if (route.startsWith('admin/')) return await admin(ctx, route);
     return json({ error: 'not-found' }, 404);
   } catch (e) {

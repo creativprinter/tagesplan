@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f0f0e">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Tagesplan">
 <meta name="robots" content="noindex">
 <title>Tagesplan</title>
 <style>
@@ -65,9 +68,9 @@ input:focus { border-color: var(--accent); }
 <script>
 (function () {
   var TX = {
-    de: { title: 'Zugang anfordern', sub: 'Gib deinen Namen und deine E-Mail ein. Sobald deine Anfrage freigegeben ist, öffnet sich die App automatisch.', name: 'Dein Name', email: 'deine@email.de', send: 'Anfrage senden', sending: 'Sende …', waitTitle: 'Anfrage gesendet', wait: 'Du wartest auf die Freigabe. Lass diese Seite einfach offen, die App öffnet sich von selbst.', deniedTitle: 'Nicht freigegeben', denied: 'Deine Anfrage wurde leider nicht freigegeben.', again: 'Neue Anfrage', eEmail: 'Bitte gib eine gültige E-Mail ein.', eRate: 'Zu viele Anfragen. Bitte versuche es später erneut.', eNet: 'Keine Verbindung. Bitte versuche es erneut.', eConf: 'Der Dienst ist gerade nicht erreichbar.' },
-    ar: { title: 'طلب الوصول', sub: 'أدخل اسمك وبريدك الإلكتروني. بعد الموافقة على طلبك يفتح التطبيق تلقائيًا.', name: 'اسمك', email: 'بريدك@email.com', send: 'إرسال الطلب', sending: 'جارٍ الإرسال …', waitTitle: 'تم إرسال الطلب', wait: 'بانتظار الموافقة. اترك هذه الصفحة مفتوحة وسيُفتح التطبيق تلقائيًا.', deniedTitle: 'لم تتم الموافقة', denied: 'للأسف لم تتم الموافقة على طلبك.', again: 'طلب جديد', eEmail: 'يرجى إدخال بريد إلكتروني صحيح.', eRate: 'طلبات كثيرة. حاول لاحقًا.', eNet: 'لا يوجد اتصال. حاول مرة أخرى.', eConf: 'الخدمة غير متاحة حاليًا.' },
-    ru: { title: 'Запросить доступ', sub: 'Введите имя и email. Когда запрос одобрят, приложение откроется автоматически.', name: 'Ваше имя', email: 'ваш@email.com', send: 'Отправить запрос', sending: 'Отправка …', waitTitle: 'Запрос отправлен', wait: 'Ожидайте одобрения. Оставьте эту страницу открытой, приложение откроется само.', deniedTitle: 'Не одобрено', denied: 'К сожалению, запрос не был одобрен.', again: 'Новый запрос', eEmail: 'Введите корректный email.', eRate: 'Слишком много запросов. Попробуйте позже.', eNet: 'Нет соединения. Попробуйте ещё раз.', eConf: 'Сервис сейчас недоступен.' }
+    de: { title: 'Zugang anfordern', sub: 'Gib deinen Namen und deine E-Mail ein. Sobald deine Anfrage freigegeben ist, öffnet sich die App automatisch.', name: 'Dein Name', email: 'deine@email.de', send: 'Anfrage senden', sending: 'Sende …', waitTitle: 'Anfrage gesendet', wait: 'Du wartest auf die Freigabe. Lass die Seite offen, die App öffnet sich von selbst. Du kannst sie auch schließen und später im selben Browser wieder öffnen.', deniedTitle: 'Nicht freigegeben', denied: 'Deine Anfrage wurde leider nicht freigegeben.', again: 'Neue Anfrage', eEmail: 'Bitte gib eine gültige E-Mail ein.', eRate: 'Zu viele Anfragen. Bitte versuche es später erneut.', eNet: 'Keine Verbindung. Bitte versuche es erneut.', eConf: 'Der Dienst ist gerade nicht erreichbar.' },
+    ar: { title: 'طلب الوصول', sub: 'أدخل اسمك وبريدك الإلكتروني. بعد الموافقة على طلبك يفتح التطبيق تلقائيًا.', name: 'اسمك', email: 'بريدك@email.com', send: 'إرسال الطلب', sending: 'جارٍ الإرسال …', waitTitle: 'تم إرسال الطلب', wait: 'بانتظار الموافقة. اترك هذه الصفحة مفتوحة وسيُفتح التطبيق تلقائيًا. يمكنك أيضًا إغلاقها وفتحها لاحقًا في المتصفح نفسه.', deniedTitle: 'لم تتم الموافقة', denied: 'للأسف لم تتم الموافقة على طلبك.', again: 'طلب جديد', eEmail: 'يرجى إدخال بريد إلكتروني صحيح.', eRate: 'طلبات كثيرة. حاول لاحقًا.', eNet: 'لا يوجد اتصال. حاول مرة أخرى.', eConf: 'الخدمة غير متاحة حاليًا.' },
+    ru: { title: 'Запросить доступ', sub: 'Введите имя и email. Когда запрос одобрят, приложение откроется автоматически.', name: 'Ваше имя', email: 'ваш@email.com', send: 'Отправить запрос', sending: 'Отправка …', waitTitle: 'Запрос отправлен', wait: 'Ожидайте одобрения. Оставьте эту страницу открытой, приложение откроется само. Можно также закрыть её и открыть позже в том же браузере.', deniedTitle: 'Не одобрено', denied: 'К сожалению, запрос не был одобрен.', again: 'Новый запрос', eEmail: 'Введите корректный email.', eRate: 'Слишком много запросов. Попробуйте позже.', eNet: 'Нет соединения. Попробуйте ещё раз.', eConf: 'Сервис сейчас недоступен.' }
   };
   var $ = function (id) { return document.getElementById(id); };
   var LANG_KEY = 'tagesplan_lang', POLL_KEY = 'tp_poll';

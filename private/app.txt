@@ -11,7 +11,9 @@
 <meta http-equiv="pragma" content="no-cache">
 <meta http-equiv="expires" content="0">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f0f0e'/%3E%3Cline x1='256' y1='110' x2='256' y2='400' stroke='%234ade80' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f0f0e'/%3E%3Cline x1='256' y1='110' x2='256' y2='400' stroke='%234ade80' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Tagesplan">
 <title>Tagesplan</title>
 <meta name="claude:search" content="A dark mobile daily planner and to-do list. Add tasks, tick them off, set reminders and watch a progress ring fill. Includes a compact list of recurring daily items with a counter. Similar to a habit tracker or checklist app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -232,6 +234,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .city-row { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
 .city-row svg { width: 11px; height: 11px; stroke: currentColor; flex-shrink: 0; }
 .city-row:active { color: var(--text-secondary); }
+.acct-email { font-size: 14px; color: var(--text); overflow-wrap: anywhere; min-height: 20px; }
 .loc-hint { display:block; width:100%; margin-top:12px; padding:0; border:none; background:none; color:var(--text-secondary); font:inherit; font-size:12px; line-height:1.5; text-align:center; cursor:pointer; }
 .loc-hint[hidden] { display:none; }
 .city-edit { padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font: inherit; font-size: 16px; outline: none; width: 120px; }
@@ -411,6 +414,12 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
       <button class="set-lang-btn" data-lang="ar" lang="ar">العربية</button>
       <button class="set-lang-btn" data-lang="ru" lang="ru">Русский</button>
     </div>
+    <div class="set-label" id="acct-label">Konto</div>
+    <div class="acct-email" id="acct-email"></div>
+    <div class="modal-actions" style="margin-top:12px;margin-bottom:16px">
+      <button class="modal-btn secondary" id="acct-logout" type="button">Abmelden</button>
+      <button class="modal-btn danger-btn" id="acct-delete" type="button">Konto löschen</button>
+    </div>
     <div class="modal-actions">
       <button class="modal-btn secondary" id="settings-close">Schließen</button>
     </div>
@@ -453,9 +462,12 @@ Object.assign(T.de,{splash:'Im Namen Allahs',remindedAt:'Erinnert um {t} Uhr',ti
 Object.assign(T.ar,{splash:'باسم الله',remindedAt:'تم التذكير الساعة {t}',timeAt:'الساعة {t}',daily:'يوميًا',allDone:'الحمد لله',emptyDone:'الحمد لله رب العالمين',notifTitle:'خطة اليوم — تذكير',adhkar:'الأذكار',morgenTitle:'أذكار الصباح',abendTitle:'أذكار المساء',settings:'الإعدادات',language:'اللغة',backup:'النسخ الاحتياطي',backupHint:'احفظ مهامك في ملف، مثلاً قبل تغيير هاتفك.',backupSave:'حفظ نسخة',backupLoad:'استعادة نسخة',backupConfirm:'سيتم استبدال مهامك الحالية بالنسخة المحفوظة. هل تريد المتابعة؟',backupDone:'تمت استعادة النسخة',backupBad:'هذا الملف ليس نسخة من خطة اليوم.'});
 Object.assign(T.ru,{splash:'Во имя Аллаха',remindedAt:'Напомнено в {t}',timeAt:'{t}',daily:'ежедневно',allDone:'Альхамдулиллях',emptyDone:'Вся хвала Аллаху',notifTitle:'План дня — напоминание',adhkar:'Азкары',morgenTitle:'Утренние азкары',abendTitle:'Вечерние азкары',settings:'Настройки',language:'Язык',backup:'Резервная копия',backupHint:'Сохраните задачи в файл, например перед сменой телефона.',backupSave:'Сохранить копию',backupLoad:'Загрузить копию',backupConfirm:'Текущие задачи будут заменены копией. Продолжить?',backupDone:'Копия загружена',backupBad:'Этот файл не является копией Плана дня.'});
 // Stored names stay unchanged; these are only for display.
-Object.assign(T.de,{here:'Dein Standort',approx:'(ungefähr)',unknown:'Standort nicht erkannt',locHint:'Standort nicht freigegeben, die Zeiten sind ungefähr. Tippe hier, um ihn zu erlauben.',locDenied:'Der Standort ist gesperrt. Erlaube ihn in den Einstellungen deines Geräts für diese Seite.'});
-Object.assign(T.ar,{here:'موقعك',approx:'(تقريبي)',unknown:'الموقع غير معروف',locHint:'الموقع غير مفعّل، لذا الأوقات تقريبية. اضغط هنا للسماح به.',locDenied:'الموقع محظور. اسمح به من إعدادات جهازك لهذه الصفحة.'});
-Object.assign(T.ru,{here:'Ваше местоположение',approx:'(примерно)',unknown:'Местоположение не определено',locHint:'Геолокация не разрешена, время примерное. Нажмите здесь, чтобы разрешить.',locDenied:'Геолокация заблокирована. Разрешите её в настройках устройства для этой страницы.'});
+Object.assign(T.de,{here:'Dein Standort',approx:'(ungefähr)',unknown:'Standort nicht erkannt',locHint:'Der Standort ist ungefähr. Tippe hier für genauere Gebetszeiten.',locDenied:'Der Standort ist gesperrt. Erlaube ihn in den Einstellungen deines Geräts für diese Seite.'});
+Object.assign(T.ar,{here:'موقعك',approx:'(تقريبي)',unknown:'الموقع غير معروف',locHint:'الموقع تقريبي. اضغط هنا لأوقات صلاة أدق.',locDenied:'الموقع محظور. اسمح به من إعدادات جهازك لهذه الصفحة.'});
+Object.assign(T.ru,{here:'Ваше местоположение',approx:'(примерно)',unknown:'Местоположение не определено',locHint:'Местоположение примерное. Нажмите здесь для более точного времени намаза.',locDenied:'Геолокация заблокирована. Разрешите её в настройках устройства для этой страницы.'});
+Object.assign(T.de,{account:'Konto',logout:'Abmelden',deleteAcct:'Konto löschen',deleteConfirm:'Dein Konto und alle deine gespeicherten Aufgaben werden unwiderruflich gelöscht. Fortfahren?',deleteFailed:'Löschen fehlgeschlagen. Bitte versuche es später erneut.'});
+Object.assign(T.ar,{account:'الحساب',logout:'تسجيل الخروج',deleteAcct:'حذف الحساب',deleteConfirm:'سيتم حذف حسابك وجميع مهامك المحفوظة نهائيًا. هل تريد المتابعة؟',deleteFailed:'فشل الحذف. حاول لاحقًا.'});
+Object.assign(T.ru,{account:'Аккаунт',logout:'Выйти',deleteAcct:'Удалить аккаунт',deleteConfirm:'Ваш аккаунт и все сохранённые задачи будут удалены безвозвратно. Продолжить?',deleteFailed:'Не удалось удалить. Попробуйте позже.'});
 const NAMES={
   ar:{Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء',Astaghfirullah:'أستغفر الله',SubhanAllah:'سبحان الله',Alhamdulillah:'الحمد لله','Allahu Akbar':'الله أكبر','Ayat al-Kursi':'آية الكرسي','Al-Ikhlas':'سورة الإخلاص','Al-Falaq':'سورة الفلق','An-Nas':'سورة الناس','La ilaha illallah':'لا إله إلا الله'},
   ru:{Fajr:'Фаджр',Dhuhr:'Зухр',Asr:'Аср',Maghrib:'Магриб',Isha:'Иша',Astaghfirullah:'Астагфируллах',SubhanAllah:'СубханАллах',Alhamdulillah:'Альхамдулиллях','Allahu Akbar':'Аллаху Акбар','Ayat al-Kursi':'Аят аль-Курси','Al-Ikhlas':'Аль-Ихляс','Al-Falaq':'Аль-Фаляк','An-Nas':'Ан-Нас','La ilaha illallah':'Ля иляха илляЛлах'},
@@ -604,29 +616,45 @@ const ZONES = {
   'Asia/Tashkent':['Taschkent',41.30,69.24],'Asia/Almaty':['Almaty',43.24,76.95]
 };
 const PLACE_KEY = 'tagesplan_place';
-let placeBusy = false;
+const IP_KEY = 'tagesplan_ip';
+let placeBusy = false, lastLocRefresh = 0;
+function dist(a, b) {
+  const R=6371, r=x=>x*Math.PI/180, dLa=r(b[0]-a[0]), dLo=r(b[1]-a[1]);
+  const h=Math.sin(dLa/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
 function storedCoords() {
   try { const c=JSON.parse(localStorage.getItem('tagesplan_coords')); if(Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)) return c; } catch {}
+  return null;
+}
+function storedIp() {
+  try { const o=JSON.parse(localStorage.getItem(IP_KEY)); if(o&&Number.isFinite(o.lat)&&Number.isFinite(o.lon)) return o; } catch {}
   return null;
 }
 function zoneInfo() {
   try { return ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone]||null; } catch { return null; }
 }
-function getCoords() {
-  const c=storedCoords(); if(c) return c;
-  const z=zoneInfo(); return z?[z[1],z[2]]:DEFAULT_COORDS;
+// Exact position wins, unless the rough position from the network is far away (the person travelled).
+function bestPosition() {
+  const gps=storedCoords(), ip=storedIp();
+  if(gps&&(!ip||dist(gps,[ip.lat,ip.lon])<=150)) return {c:gps,source:'gps'};
+  if(ip) return {c:[ip.lat,ip.lon],source:'ip',city:ip.city};
+  const z=zoneInfo(); if(z) return {c:[z[1],z[2]],source:'zone',city:z[0]};
+  return {c:DEFAULT_COORDS,source:'default'};
 }
+function getCoords() { return bestPosition().c; }
 function placeCache() { try { return JSON.parse(localStorage.getItem(PLACE_KEY))||{}; } catch { return {}; } }
 function placeKey(c) { return c[0].toFixed(2)+','+c[1].toFixed(2)+'|'+currentLang; }
 function placeLabel() {
-  const c=storedCoords();
-  if(c) return placeCache()[placeKey(c)]||t('here');
-  const z=zoneInfo(); return z?z[0]+' '+t('approx'):t('unknown');
+  const p=bestPosition();
+  if(p.source==='gps'||p.source==='ip') return placeCache()[placeKey(p.c)]||p.city||t('here');
+  return p.source==='zone'?p.city+' '+t('approx'):t('unknown');
 }
 // The place name comes from OpenStreetMap; only the position rounded to about one kilometre is sent.
 async function lookupPlace() {
-  const c=storedCoords(); if(!c||placeBusy) return;
-  const key=placeKey(c), cache=placeCache();
+  const p=bestPosition();
+  if((p.source!=='gps'&&p.source!=='ip')||placeBusy) return;
+  const c=p.c, key=placeKey(c), cache=placeCache();
   if(cache[key]) return;
   placeBusy=true;
   try {
@@ -641,6 +669,7 @@ async function lookupPlace() {
   placeBusy=false;
   if($('times-city')) $('times-city').textContent=placeLabel();
 }
+// Asks the browser for the exact position. The browser only shows its permission prompt if the person has not decided yet.
 function tryGeo(onDone) {
   if (!navigator.geolocation) { if(onDone) onDone('unsupported'); return; }
   navigator.geolocation.getCurrentPosition(p => {
@@ -649,7 +678,23 @@ function tryGeo(onDone) {
     if(onDone) onDone('ok');
   }, e => { if(onDone) onDone(e&&e.code===1?'denied':'failed'); }, {timeout:20000,maximumAge:600000});
 }
-function autoGeo() { tryGeo(); lookupPlace(); }
+async function geoState() {
+  try { if(navigator.permissions&&navigator.permissions.query) return (await navigator.permissions.query({name:'geolocation'})).state; } catch {}
+  return 'unknown';
+}
+// 1) rough position from the network, no permission needed  2) exact position only if the browser already allows it,
+// or once per device if it has never been asked. After that nobody is asked again.
+async function refreshLocation() {
+  lastLocRefresh=Date.now();
+  try {
+    const w=await (await fetch('/api/where',{cache:'no-store',credentials:'same-origin'})).json();
+    if(w&&Number.isFinite(w.lat)&&Number.isFinite(w.lon)) localStorage.setItem(IP_KEY,JSON.stringify({lat:w.lat,lon:w.lon,city:w.city||'',at:Date.now()}));
+  } catch {}
+  const st=await geoState(), asked=localStorage.getItem('tagesplan_geo_asked')==='1';
+  if(st==='granted') tryGeo();
+  else if(!asked&&st!=='denied') { localStorage.setItem('tagesplan_geo_asked','1'); tryGeo(); }
+  calcPrayerTimes(); lookupPlace();
+}
 function calcPrayerTimes() {
   const co = getCoords();
   const lat = co[0], lng = co[1], now = new Date();
@@ -1036,6 +1081,9 @@ function applyLang(){
   $('settings-title').textContent=t('settings');
   $('settings-lang-label').textContent=t('language');
   $('settings-close').textContent=t('close');
+  $('acct-label').textContent=t('account');
+  $('acct-logout').textContent=t('logout');
+  $('acct-delete').textContent=t('deleteAcct');
   $('lang-toggle').textContent=l.toUpperCase();
   document.querySelectorAll('.set-lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===l));
   document.title=t('title');
@@ -1044,7 +1092,23 @@ function applyLang(){
   if(typeof lookupPlace==='function') lookupPlace();
 }
 applyLang();
-$('lang-toggle').addEventListener('click',()=>openPanel($('settings-panel')));
+async function loadAccount() {
+  try { $('acct-email').textContent=(await api('/api/me')).email||''; } catch {}
+}
+function wipeLocal() { ['tagesplan_v2','tagesplan_sync'].forEach(k=>localStorage.removeItem(k)); try { if(window.caches) caches.delete('tagesplan-shell-v1'); } catch {} }
+function reloadPage() { location.reload(); }
+$('acct-logout').addEventListener('click', async () => {
+  try { await pushNow(); } catch {}
+  try { await fetch('/api/logout',{method:'POST',credentials:'same-origin'}); } catch {}
+  wipeLocal(); reloadPage();
+});
+$('acct-delete').addEventListener('click', async () => {
+  if(!confirm(t('deleteConfirm'))) return;
+  try { const r=await fetch('/api/me',{method:'DELETE',credentials:'same-origin'}); if(!r.ok) throw new Error('http'); }
+  catch { showToast(t('deleteFailed')); return; }
+  wipeLocal(); reloadPage();
+});
+$('lang-toggle').addEventListener('click',()=>{ loadAccount(); openPanel($('settings-panel')); });
 $('settings-close').addEventListener('click',()=>closePanel($('settings-panel')));
 $('settings-panel').addEventListener('click',e=>{if(e.target===$('settings-panel'))closePanel($('settings-panel'));});
 document.querySelectorAll('.set-lang-btn').forEach(b=>b.addEventListener('click',()=>{
@@ -1057,7 +1121,7 @@ document.querySelectorAll('.set-lang-btn').forEach(b=>b.addEventListener('click'
 
 render();
 calcPrayerTimes();
-autoGeo();
+refreshLocation();
 $('nav-prayer').addEventListener('click', () => {
   render();
   const rl=$('prayer-routine-list');
@@ -1082,7 +1146,7 @@ function fillTimes() {
     g.appendChild(r);
   });
   tl.appendChild(g);
-  const hint=$('loc-hint'); hint.hidden=!!storedCoords(); hint.textContent=t('locHint');
+  const hint=$('loc-hint'); hint.hidden=bestPosition().source==='gps'; hint.textContent=t('locHint');
 }
 $('nav-times').addEventListener('click', () => { fillTimes(); openPanel($('times-panel')); });
 $('loc-hint').addEventListener('click', () => tryGeo(res => { if(res==='ok') fillTimes(); else $('loc-hint').textContent=t('locDenied'); }));
@@ -1101,7 +1165,7 @@ setInterval(refreshQuote,60000);
 let shownDay=todayKey();
 function refreshDay(){if(todayKey()!==shownDay){shownDay=todayKey();calcPrayerTimes();render();}}
 setInterval(refreshDay,60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDay();refreshQuote();pullAndMerge();}else if(syncTimer){pushNow();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDay();refreshQuote();pullAndMerge();if(Date.now()-lastLocRefresh>1800000)refreshLocation();}else if(syncTimer){pushNow();}});
 checkReminders();
 
 const SYNC_KEY = 'tagesplan_sync';
@@ -1160,11 +1224,12 @@ async function pullAndMerge() {
   if (server.mod > localMod) { persist(server); render(); }
   else if (localMod > server.mod) queuePush();
 }
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 setTimeout(pullAndMerge, 400);
-setInterval(() => { if (!document.hidden) pullAndMerge(); }, 120000);
+setInterval(() => { if (!document.hidden) pullAndMerge(); }, 300000);
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v19';
+  const APP_VERSION = '20261212v21';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);

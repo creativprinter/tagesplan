@@ -64,10 +64,25 @@ export async function makeCookie(env, id) {
   return 'tp=' + id + '.' + sig + '; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax';
 }
 
-export async function sessionFrom(request, env) {
+export function clearCookie() {
+  return 'tp=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax';
+}
+
+// state: none | invalid | revoked | ok | unavailable (valid signature, but the database cannot be reached)
+export async function sessionStatus(request, env) {
   const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)tp=([0-9a-f]{32})\.([0-9a-f]{64})/);
-  if (!m) return null;
-  if (!safeEqual(await hmac(await sessionKey(env), m[1]), m[2])) return null;
-  const db = await getDb(env);
-  return (await db.prepare("SELECT id, email, name FROM requests WHERE id = ? AND status = 'approved'").bind(m[1]).first()) || null;
+  if (!m) return { state: 'none' };
+  if (!safeEqual(await hmac(await sessionKey(env), m[1]), m[2])) return { state: 'invalid' };
+  try {
+    const db = await getDb(env);
+    const row = await db.prepare("SELECT id, email, name FROM requests WHERE id = ? AND status = 'approved'").bind(m[1]).first();
+    return row ? { state: 'ok', session: row } : { state: 'revoked' };
+  } catch (e) {
+    return { state: 'unavailable' };
+  }
+}
+
+export async function sessionFrom(request, env) {
+  const s = await sessionStatus(request, env);
+  return s.state === 'ok' ? s.session : null;
 }

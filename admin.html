@@ -132,6 +132,8 @@ a { color: var(--accent); }
     if (r.status !== 200) { $('login-err').textContent = 'Der Dienst ist gerade nicht erreichbar.'; return; }
     $('login').hidden = true; $('panel').hidden = false;
     var all = r.json.requests || [];
+    var waiting = all.filter(function (x) { return x.status === 'pending'; }).length;
+    document.title = (waiting ? '(' + waiting + ') ' : '') + 'Tagesplan Verwaltung';
     var del = { label: 'Löschen', cls: 'bad', run: function (x) { if (confirm('Alle Daten von ' + x.email + ' löschen?')) call('/api/admin/delete', { email: x.email }).then(refresh); } };
     fill('pending', all.filter(function (x) { return x.status === 'pending'; }), [
       { label: 'Freigeben', cls: 'go', run: function (x) { decide(x.id, 'approve'); } },
