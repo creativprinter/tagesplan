@@ -167,6 +167,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
   transform: translateY(100%); opacity: 0;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
   box-shadow: 0 -12px 48px rgba(0,0,0,0.5); border-top: 1px solid var(--border);
+  max-height: 92vh; overflow-y: auto;
 }
 .modal-overlay.visible .modal { transform: translateY(0); opacity: 1; }
 .modal-overlay.closing .modal { transform: translateY(100%); opacity: 0; transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), opacity 0.25s ease; }
@@ -231,6 +232,11 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .city-row { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
 .city-row svg { width: 11px; height: 11px; stroke: currentColor; flex-shrink: 0; }
 .city-row:active { color: var(--text-secondary); }
+.loc-box { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.loc-box .modal-btn { flex: none; width: 100%; }
+.loc-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-top: 6px; }
+#loc-select { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--bg-input); color: var(--text); font: inherit; font-size: 16px; }
+.loc-msg { font-size: 12px; line-height: 1.5; color: var(--text-secondary); min-height: 18px; }
 .city-edit { padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font: inherit; font-size: 16px; outline: none; width: 120px; }
 .city-edit:focus { border-color: var(--accent); }
 .section-label.adhkar-lbl { color: #818cf8; }
@@ -383,6 +389,12 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
       </div>
     </div>
     <div id="times-list"></div>
+    <div class="loc-box">
+      <button class="modal-btn secondary" id="loc-btn" type="button"></button>
+      <label class="loc-label" id="loc-label" for="loc-select"></label>
+      <select id="loc-select"></select>
+      <div class="loc-msg" id="loc-msg" role="status"></div>
+    </div>
     <div class="modal-actions" style="margin-top:16px">
       <button class="modal-btn secondary" id="times-close">Schließen</button>
     </div>
@@ -458,6 +470,9 @@ Object.assign(T.de,{splash:'Im Namen Allahs',remindedAt:'Erinnert um {t} Uhr',ti
 Object.assign(T.ar,{splash:'باسم الله',remindedAt:'تم التذكير الساعة {t}',timeAt:'الساعة {t}',daily:'يوميًا',allDone:'الحمد لله',emptyDone:'الحمد لله رب العالمين',notifTitle:'خطة اليوم — تذكير',adhkar:'الأذكار',morgenTitle:'أذكار الصباح',abendTitle:'أذكار المساء',settings:'الإعدادات',language:'اللغة',backup:'النسخ الاحتياطي',backupHint:'احفظ مهامك في ملف، مثلاً قبل تغيير هاتفك.',backupSave:'حفظ نسخة',backupLoad:'استعادة نسخة',backupConfirm:'سيتم استبدال مهامك الحالية بالنسخة المحفوظة. هل تريد المتابعة؟',backupDone:'تمت استعادة النسخة',backupBad:'هذا الملف ليس نسخة من خطة اليوم.'});
 Object.assign(T.ru,{splash:'Во имя Аллаха',remindedAt:'Напомнено в {t}',timeAt:'{t}',daily:'ежедневно',allDone:'Альхамдулиллях',emptyDone:'Вся хвала Аллаху',notifTitle:'План дня — напоминание',adhkar:'Азкары',morgenTitle:'Утренние азкары',abendTitle:'Вечерние азкары',settings:'Настройки',language:'Язык',backup:'Резервная копия',backupHint:'Сохраните задачи в файл, например перед сменой телефона.',backupSave:'Сохранить копию',backupLoad:'Загрузить копию',backupConfirm:'Текущие задачи будут заменены копией. Продолжить?',backupDone:'Копия загружена',backupBad:'Этот файл не является копией Плана дня.'});
 // Stored names stay unchanged; these are only for display.
+Object.assign(T.de,{here:'Dein Standort',approx:'(ungefähr)',unknown:'Standort nicht erkannt',auto:'Automatisch (Standort)',locBtn:'Meinen Standort verwenden',locOk:'Standort aktualisiert.',locDenied:'Standort nicht erlaubt. Erlaube ihn in den Einstellungen deines Geräts oder wähle unten deine Stadt.',locFailed:'Standort konnte nicht ermittelt werden. Wähle unten deine Stadt.',locCity:'Stadt wählen'});
+Object.assign(T.ar,{here:'موقعك',approx:'(تقريبي)',unknown:'الموقع غير معروف',auto:'تلقائي (الموقع)',locBtn:'استخدام موقعي',locOk:'تم تحديث الموقع.',locDenied:'لم يُسمح بالوصول إلى الموقع. اسمح به من إعدادات جهازك أو اختر مدينتك أدناه.',locFailed:'تعذّر تحديد الموقع. اختر مدينتك أدناه.',locCity:'اختر المدينة'});
+Object.assign(T.ru,{here:'Ваше местоположение',approx:'(примерно)',unknown:'Местоположение не определено',auto:'Автоматически (геолокация)',locBtn:'Использовать моё местоположение',locOk:'Местоположение обновлено.',locDenied:'Доступ к местоположению запрещён. Разрешите его в настройках устройства или выберите город ниже.',locFailed:'Не удалось определить местоположение. Выберите город ниже.',locCity:'Выберите город'});
 const NAMES={
   ar:{Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء',Astaghfirullah:'أستغفر الله',SubhanAllah:'سبحان الله',Alhamdulillah:'الحمد لله','Allahu Akbar':'الله أكبر','Ayat al-Kursi':'آية الكرسي','Al-Ikhlas':'سورة الإخلاص','Al-Falaq':'سورة الفلق','An-Nas':'سورة الناس','La ilaha illallah':'لا إله إلا الله'},
   ru:{Fajr:'Фаджр',Dhuhr:'Зухр',Asr:'Аср',Maghrib:'Магриб',Isha:'Иша',Astaghfirullah:'Астагфируллах',SubhanAllah:'СубханАллах',Alhamdulillah:'Альхамдулиллях','Allahu Akbar':'Аллаху Акбар','Ayat al-Kursi':'Аят аль-Курси','Al-Ikhlas':'Аль-Ихляс','Al-Falaq':'Аль-Фаляк','An-Nas':'Ан-Нас','La ilaha illallah':'Ля иляха илляЛлах'},
@@ -611,25 +626,54 @@ const CITIES = {
   'St. Poelten':[48.20,15.63],'Dornbirn':[47.41,9.74],'Bregenz':[47.50,9.75],'Wiener Neustadt':[47.81,16.25]
 };
 function getCity() { return localStorage.getItem(CITY_KEY) || 'Goettingen'; }
+const ZONES={
+  'Europe/Vienna':['Wien',48.21,16.37],'Europe/Berlin':['Berlin',52.52,13.41],'Europe/Zurich':['Zürich',47.38,8.54],
+  'Europe/Amsterdam':['Amsterdam',52.37,4.90],'Europe/Brussels':['Brüssel',50.85,4.35],'Europe/Paris':['Paris',48.86,2.35],
+  'Europe/London':['London',51.51,-0.13],'Europe/Rome':['Rom',41.90,12.50],'Europe/Madrid':['Madrid',40.42,-3.70],
+  'Europe/Warsaw':['Warschau',52.23,21.01],'Europe/Prague':['Prag',50.08,14.44],'Europe/Budapest':['Budapest',47.50,19.04],
+  'Europe/Stockholm':['Stockholm',59.33,18.07],'Europe/Copenhagen':['Kopenhagen',55.68,12.57],'Europe/Istanbul':['Istanbul',41.01,28.98],
+  'Europe/Moscow':['Moskau',55.76,37.62],'Europe/Kyiv':['Kyjiw',50.45,30.52],'Europe/Kiev':['Kyjiw',50.45,30.52],
+  'Asia/Dubai':['Dubai',25.20,55.27],'Asia/Riyadh':['Riad',24.71,46.68],'Africa/Cairo':['Kairo',30.04,31.24],
+  'Asia/Tashkent':['Taschkent',41.30,69.24],'Asia/Almaty':['Almaty',43.24,76.95]
+};
+function dist(a, b) {
+  const R=6371, r=x=>x*Math.PI/180, dLa=r(b[0]-a[0]), dLo=r(b[1]-a[1]);
+  const h=Math.sin(dLa/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function geoMode() { return localStorage.getItem('tagesplan_geo')||'auto'; }
+function storedCoords() {
+  try { const c=JSON.parse(localStorage.getItem('tagesplan_coords')); if(Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)) return c; } catch {}
+  return null;
+}
+function zoneInfo() {
+  try { return ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone]||null; } catch { return null; }
+}
 function getCoords() {
-  const s = localStorage.getItem('tagesplan_coords');
-  if (s) try { return JSON.parse(s); } catch {}
-  return CITIES[getCity()] || CITIES['Goettingen'];
+  const c=storedCoords(); if(c) return c;
+  const z=zoneInfo(); return z?[z[1],z[2]]:CITIES['Goettingen'];
 }
-function nearestCity(la, lo) {
-  let b='Goettingen',d=Infinity;
-  for (const [n,[cla,clo]] of Object.entries(CITIES)) { const v=(la-cla)**2+(lo-clo)**2; if(v<d){d=v;b=n;} }
-  return b;
+function placeLabel() {
+  const c=storedCoords();
+  if(c) {
+    const m=localStorage.getItem(CITY_KEY);
+    if(geoMode()==='manual'&&CITIES[m]) return CITY_DE[m]||m;
+    let best=null,bd=Infinity;
+    for(const [n,xy] of Object.entries(CITIES)) { const d=dist(c,xy); if(d<bd){bd=d;best=n;} }
+    return bd<=40?(CITY_DE[best]||best):t('here');
+  }
+  const z=zoneInfo(); return z?z[0]+' '+t('approx'):t('unknown');
 }
-function tryGeo() {
-  if (!navigator.geolocation) return;
+function tryGeo(onDone) {
+  if (!navigator.geolocation) { if(onDone) onDone('unsupported'); return; }
   navigator.geolocation.getCurrentPosition(p => {
-    const la=p.coords.latitude,lo=p.coords.longitude;
-    localStorage.setItem('tagesplan_coords',JSON.stringify([la,lo]));
-    localStorage.setItem(CITY_KEY,nearestCity(la,lo));
+    localStorage.setItem('tagesplan_coords',JSON.stringify([p.coords.latitude,p.coords.longitude]));
+    localStorage.setItem('tagesplan_geo','auto');
     calcPrayerTimes();
-  }, ()=>{}, {timeout:5000});
+    if(onDone) onDone('ok');
+  }, e => { if(onDone) onDone(e&&e.code===1?'denied':'failed'); }, {timeout:20000,maximumAge:600000});
 }
+function autoGeo() { if(geoMode()!=='manual') tryGeo(); }
 function calcPrayerTimes() {
   const city = getCity();
   const cn = $('city-name'); if (cn && cn.tagName !== 'INPUT') cn.textContent = city;
@@ -1039,7 +1083,7 @@ document.querySelectorAll('.set-lang-btn').forEach(b=>b.addEventListener('click'
 }));
 
 function backupData(){
-  return {app:'tagesplan',version:1,exported:new Date().toISOString(),data:load(),lang:currentLang,city:localStorage.getItem('tagesplan_city'),coords:localStorage.getItem('tagesplan_coords')};
+  return {app:'tagesplan',version:1,exported:new Date().toISOString(),data:load(),lang:currentLang,city:localStorage.getItem('tagesplan_city'),coords:localStorage.getItem('tagesplan_coords'),geo:localStorage.getItem('tagesplan_geo')};
 }
 // Imported files are untrusted: rebuild every task from known fields only.
 function cleanBackup(o){
@@ -1067,6 +1111,7 @@ function restoreBackup(text){
   if(LANGS.includes(o.lang)){currentLang=o.lang;localStorage.setItem(LANG_KEY,o.lang);}
   if(typeof o.city==='string') localStorage.setItem('tagesplan_city',o.city);
   if(typeof o.coords==='string') localStorage.setItem('tagesplan_coords',o.coords);
+  if(o.geo==='auto'||o.geo==='manual') localStorage.setItem('tagesplan_geo',o.geo);
   applyLang(); calcPrayerTimes(); render();
   closePanel($('settings-panel'));
   showToast(t('backupDone'));
@@ -1093,15 +1138,15 @@ $('backup-file').addEventListener('change',e=>{
 
 render();
 calcPrayerTimes();
-tryGeo();
+autoGeo();
 $('nav-prayer').addEventListener('click', () => {
   render();
   const rl=$('prayer-routine-list');
   if(rl){const data=load(),items=data.tasks.filter(t=>t.recurring&&t.group==='masa');rl.innerHTML='';const rg=document.createElement('div');rg.className='rec-group';items.forEach(t=>rg.appendChild(makeRec(t)));rl.appendChild(rg);}
   openPanel($('prayer-panel'));
 });
-$('nav-times').addEventListener('click', () => {
-  $('times-city').textContent=CITY_DE[getCity()]||getCity();
+function fillTimes() {
+  $('times-city').textContent=placeLabel();
   const np=nextPrayerName(),tl=$('times-list');
   tl.innerHTML='';
   const g=document.createElement('div');g.className='rec-group';
@@ -1110,7 +1155,36 @@ $('nav-times').addEventListener('click', () => {
     r.innerHTML='<span class="times-name">'+nm(n)+'</span><span class="times-val">'+(prayerTimes[n]||'--:--')+'</span>';
     g.appendChild(r);
   });
-  tl.appendChild(g);openPanel($('times-panel'));
+  tl.appendChild(g);
+  const sel=$('loc-select'), cur=localStorage.getItem(CITY_KEY);
+  sel.innerHTML='';
+  sel.add(new Option(t('auto'),'auto'));
+  Object.keys(CITIES).forEach(n=>sel.add(new Option(CITY_DE[n]||n,n)));
+  sel.value=geoMode()==='manual'&&CITIES[cur]?cur:'auto';
+  $('loc-btn').textContent=t('locBtn');
+  $('loc-label').textContent=t('locCity');
+}
+function showGeoResult(res) {
+  $('loc-msg').textContent=t(res==='ok'?'locOk':res==='denied'?'locDenied':'locFailed');
+  fillTimes();
+}
+$('nav-times').addEventListener('click', () => { $('loc-msg').textContent=''; fillTimes(); openPanel($('times-panel')); });
+$('loc-btn').addEventListener('click', () => tryGeo(showGeoResult));
+$('loc-select').addEventListener('change', e => {
+  const v=e.target.value;
+  if(v==='auto') {
+    localStorage.setItem('tagesplan_geo','auto');
+    localStorage.removeItem(CITY_KEY);
+    localStorage.removeItem('tagesplan_coords');
+    calcPrayerTimes(); fillTimes();
+    tryGeo(showGeoResult);
+    return;
+  }
+  localStorage.setItem(CITY_KEY,v);
+  localStorage.setItem('tagesplan_coords',JSON.stringify(CITIES[v]));
+  localStorage.setItem('tagesplan_geo','manual');
+  $('loc-msg').textContent='';
+  calcPrayerTimes(); fillTimes();
 });
 $('times-close').addEventListener('click', () => closePanel($('times-panel')));
 $('times-panel').addEventListener('click', e => { if(e.target===$('times-panel')) closePanel($('times-panel')); });
@@ -1180,7 +1254,7 @@ async function cloudInit(){
 cloudInit();
 
 (function autoUpdate(){
-  const APP_VERSION = '20261211v17';
+  const APP_VERSION = '20261211v18';
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
