@@ -234,6 +234,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
 .city-row { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
 .city-row svg { width: 11px; height: 11px; stroke: currentColor; flex-shrink: 0; }
 .city-row:active { color: var(--text-secondary); }
+.ver { margin-top: 14px; text-align: center; font-size: 11px; color: var(--text-muted); }
 .acct-email { font-size: 14px; color: var(--text); overflow-wrap: anywhere; min-height: 20px; }
 .loc-hint { display:block; width:100%; margin-top:12px; padding:0; border:none; background:none; color:var(--text-secondary); font:inherit; font-size:12px; line-height:1.5; text-align:center; cursor:pointer; }
 .loc-hint[hidden] { display:none; }
@@ -423,6 +424,7 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1
     <div class="modal-actions">
       <button class="modal-btn secondary" id="settings-close">Schließen</button>
     </div>
+    <div class="ver" id="app-ver"></div>
   </div>
 </div>
 
@@ -1228,8 +1230,9 @@ if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.se
 setTimeout(pullAndMerge, 400);
 setInterval(() => { if (!document.hidden) pullAndMerge(); }, 300000);
 
+const APP_VERSION = '20261212v22';
 (function autoUpdate(){
-  const APP_VERSION = '20261212v21';
+  if($('app-ver')) $('app-ver').textContent = 'v' + APP_VERSION.split('v').pop();
   const VER_KEY = 'tagesplan_version';
   const stored = localStorage.getItem(VER_KEY);
   localStorage.setItem(VER_KEY, APP_VERSION);
