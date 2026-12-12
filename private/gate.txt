@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0f0e">
+<meta name="robots" content="noindex">
+<title>Tagesplan</title>
+<style>
+:root { --bg:#0f0f0e; --card:#1a1918; --text:#f0ece6; --sub:#7a756e; --accent:#4ade80; --border:#2a2826; --danger:#ef4444; }
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+.card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 32px 26px 26px; text-align: center; box-shadow: 0 12px 48px rgba(0,0,0,.6); }
+.lock { width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 50%; background: rgba(74,222,128,.12); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+h1 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+p.sub { color: var(--sub); font-size: 13px; line-height: 1.6; margin-bottom: 20px; }
+.langs { display: flex; gap: 2px; background: var(--bg); border-radius: 10px; padding: 3px; margin-bottom: 20px; }
+.langs button { flex: 1; padding: 8px 0; border: none; background: transparent; color: var(--sub); font: inherit; font-size: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; }
+.langs button.on { background: var(--accent); color: #0f0f0e; }
+input { width: 100%; padding: 14px 16px; margin-bottom: 12px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; outline: none; }
+input:focus { border-color: var(--accent); }
+.go { width: 100%; padding: 14px; border: none; border-radius: 14px; background: var(--accent); color: #0f0f0e; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.go:disabled { opacity: .6; }
+.link { margin-top: 16px; background: none; border: none; color: var(--sub); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.msg { min-height: 18px; margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--danger); }
+.spin { width: 34px; height: 34px; margin: 0 auto 18px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: r 1s linear infinite; }
+@keyframes r { to { transform: rotate(360deg); } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="lock">&#128274;</div>
+
+  <div id="form-view">
+    <h1 id="t-title"></h1>
+    <p class="sub" id="t-sub"></p>
+    <div class="langs" id="langs">
+      <button type="button" data-lang="de">DE</button>
+      <button type="button" data-lang="ar">AR</button>
+      <button type="button" data-lang="ru">RU</button>
+    </div>
+    <input id="name" type="text" maxlength="60" autocomplete="name" autocapitalize="words">
+    <input id="email" type="email" maxlength="150" autocomplete="email" inputmode="email" autocapitalize="none">
+    <button class="go" id="send" type="button"></button>
+    <div class="msg" id="msg" role="alert"></div>
+  </div>
+
+  <div id="wait-view" hidden>
+    <div class="spin"></div>
+    <h1 id="t-wait-title"></h1>
+    <p class="sub" id="t-wait"></p>
+    <button class="link" id="again" type="button"></button>
+  </div>
+
+  <div id="denied-view" hidden>
+    <h1 id="t-denied-title"></h1>
+    <p class="sub" id="t-denied"></p>
+    <button class="link" id="again2" type="button"></button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var TX = {
+    de: { title: 'Zugang anfordern', sub: 'Gib deinen Namen und deine E-Mail ein. Sobald deine Anfrage freigegeben ist, öffnet sich die App automatisch.', name: 'Dein Name', email: 'deine@email.de', send: 'Anfrage senden', sending: 'Sende …', waitTitle: 'Anfrage gesendet', wait: 'Du wartest auf die Freigabe. Lass diese Seite einfach offen, die App öffnet sich von selbst.', deniedTitle: 'Nicht freigegeben', denied: 'Deine Anfrage wurde leider nicht freigegeben.', again: 'Neue Anfrage', eEmail: 'Bitte gib eine gültige E-Mail ein.', eRate: 'Zu viele Anfragen. Bitte versuche es später erneut.', eNet: 'Keine Verbindung. Bitte versuche es erneut.', eConf: 'Der Dienst ist gerade nicht erreichbar.' },
+    ar: { title: 'طلب الوصول', sub: 'أدخل اسمك وبريدك الإلكتروني. بعد الموافقة على طلبك يفتح التطبيق تلقائيًا.', name: 'اسمك', email: 'بريدك@email.com', send: 'إرسال الطلب', sending: 'جارٍ الإرسال …', waitTitle: 'تم إرسال الطلب', wait: 'بانتظار الموافقة. اترك هذه الصفحة مفتوحة وسيُفتح التطبيق تلقائيًا.', deniedTitle: 'لم تتم الموافقة', denied: 'للأسف لم تتم الموافقة على طلبك.', again: 'طلب جديد', eEmail: 'يرجى إدخال بريد إلكتروني صحيح.', eRate: 'طلبات كثيرة. حاول لاحقًا.', eNet: 'لا يوجد اتصال. حاول مرة أخرى.', eConf: 'الخدمة غير متاحة حاليًا.' },
+    ru: { title: 'Запросить доступ', sub: 'Введите имя и email. Когда запрос одобрят, приложение откроется автоматически.', name: 'Ваше имя', email: 'ваш@email.com', send: 'Отправить запрос', sending: 'Отправка …', waitTitle: 'Запрос отправлен', wait: 'Ожидайте одобрения. Оставьте эту страницу открытой, приложение откроется само.', deniedTitle: 'Не одобрено', denied: 'К сожалению, запрос не был одобрен.', again: 'Новый запрос', eEmail: 'Введите корректный email.', eRate: 'Слишком много запросов. Попробуйте позже.', eNet: 'Нет соединения. Попробуйте ещё раз.', eConf: 'Сервис сейчас недоступен.' }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var LANG_KEY = 'tagesplan_lang', POLL_KEY = 'tp_poll';
+  var lang = localStorage.getItem(LANG_KEY);
+  if (!TX[lang]) {
+    var nav = String((navigator.languages && navigator.languages[0]) || navigator.language || 'de').slice(0, 2).toLowerCase();
+    lang = TX[nav] ? nav : 'de';
+  }
+  var timer = null, started = 0;
+
+  function apply() {
+    var t = TX[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $('t-title').textContent = t.title; $('t-sub').textContent = t.sub;
+    $('name').placeholder = t.name; $('email').placeholder = t.email;
+    $('send').textContent = t.send;
+    $('t-wait-title').textContent = t.waitTitle; $('t-wait').textContent = t.wait;
+    $('t-denied-title').textContent = t.deniedTitle; $('t-denied').textContent = t.denied;
+    $('again').textContent = t.again; $('again2').textContent = t.again;
+    document.querySelectorAll('#langs button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+  }
+  function show(view) {
+    ['form-view', 'wait-view', 'denied-view'].forEach(function (id) { $(id).hidden = id !== view; });
+  }
+  function reset() {
+    clearTimeout(timer); localStorage.removeItem(POLL_KEY);
+    $('send').disabled = false; $('send').textContent = TX[lang].send; $('msg').textContent = '';
+    show('form-view');
+  }
+
+  // Polling is gentle on purpose: slow when nothing happens, and paused while the page is hidden.
+  function delay() { var e = Date.now() - started; return e < 120000 ? 4000 : e < 900000 ? 30000 : 60000; }
+  function loop(poll) {
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (document.hidden) loop(poll); else check(poll); }, delay());
+  }
+  async function check(poll) {
+    try {
+      var r = await fetch('/api/status?poll=' + encodeURIComponent(poll), { cache: 'no-store', credentials: 'same-origin' });
+      var j = await r.json();
+      if (j.status === 'approved') { location.replace('/'); return; }
+      if (j.status === 'denied' || j.status === 'revoked') { clearTimeout(timer); localStorage.removeItem(POLL_KEY); show('denied-view'); return; }
+      if (j.status === 'unknown') { reset(); return; }
+    } catch (e) {}
+    loop(poll);
+  }
+
+  async function send() {
+    var t = TX[lang];
+    var email = $('email').value.trim();
+    $('msg').textContent = '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('msg').textContent = t.eEmail; return; }
+    $('send').disabled = true; $('send').textContent = t.sending;
+    try {
+      var r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: email, name: $('name').value.trim(), lang: lang }), credentials: 'same-origin' });
+      var j = await r.json();
+      if (r.ok && j.poll) {
+        localStorage.setItem(LANG_KEY, lang); localStorage.setItem(POLL_KEY, j.poll);
+        show('wait-view'); started = Date.now(); loop(j.poll); return;
+      }
+      $('msg').textContent = j.error === 'email' ? t.eEmail : j.error === 'rate' ? t.eRate : t.eConf;
+    } catch (e) { $('msg').textContent = t.eNet; }
+    $('send').disabled = false; $('send').textContent = t.send;
+  }
+
+  document.querySelectorAll('#langs button').forEach(function (b) { b.addEventListener('click', function () { lang = b.dataset.lang; localStorage.setItem(LANG_KEY, lang); apply(); }); });
+  $('send').addEventListener('click', send);
+  $('email').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+  $('again').addEventListener('click', reset);
+  $('again2').addEventListener('click', reset);
+  document.addEventListener('visibilitychange', function () {
+    var p = localStorage.getItem(POLL_KEY);
+    if (!document.hidden && p && !$('wait-view').hidden) { clearTimeout(timer); check(p); }
+  });
+
+  apply();
+  var saved = localStorage.getItem(POLL_KEY);
+  if (saved) { show('wait-view'); started = Date.now(); check(saved); } else { show('form-view'); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f0e">
+<meta name="robots" content="noindex">
+<title>Tagesplan Verwaltung</title>
+<style>
+:root { --bg:#0f0f0e; --card:#1a1918; --text:#f0ece6; --sub:#7a756e; --accent:#4ade80; --border:#2a2826; --danger:#ef4444; }
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100vh; padding: 20px 16px 48px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+main { max-width: 560px; margin: 0 auto; }
+h1 { font-size: 22px; margin-bottom: 4px; }
+h2 { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--sub); margin: 26px 0 10px; }
+.sub { color: var(--sub); font-size: 13px; line-height: 1.5; }
+.box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+input { width: 100%; padding: 13px 14px; margin-top: 10px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; outline: none; }
+input:focus { border-color: var(--accent); }
+button { padding: 11px 16px; border: none; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--border); color: var(--text); }
+button.go { background: var(--accent); color: #0f0f0e; }
+button.bad { background: rgba(239,68,68,.15); color: var(--danger); }
+.row { display: flex; align-items: center; gap: 10px; }
+.row .grow { flex: 1; min-width: 0; }
+.name { font-weight: 600; }
+.mail { font-size: 13px; color: var(--sub); overflow-wrap: anywhere; }
+.acts { display: flex; gap: 8px; margin-top: 10px; }
+.acts button { flex: 1; }
+.tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--border); color: var(--sub); margin-left: 6px; }
+.empty { color: var(--sub); font-size: 13px; padding: 4px 2px; }
+.err { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 18px; }
+.ok { color: var(--accent); font-size: 13px; margin-top: 10px; }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Verwaltung</h1>
+  <p class="sub">Hier gibst du frei, wer die App nutzen darf.</p>
+
+  <div id="login" class="box" style="margin-top:18px">
+    <div class="sub">Gib deinen Verwaltungsschlüssel ein. Er wird nur auf diesem Gerät gemerkt.</div>
+    <input id="key" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Schlüssel">
+    <div class="acts"><button class="go" id="login-btn" type="button">Anmelden</button></div>
+    <div class="err" id="login-err"></div>
+  </div>
+
+  <div id="panel" hidden>
+    <h2>Wartet auf Freigabe</h2>
+    <div id="pending"></div>
+
+    <h2>Freigegeben</h2>
+    <div id="approved"></div>
+
+    <h2>Abgelehnt oder gesperrt</h2>
+    <div id="other"></div>
+
+    <h2>Dieses Gerät freischalten</h2>
+    <div class="box">
+      <div class="sub">Damit schaltest du dich selbst frei, ohne eine Anfrage zu stellen.</div>
+      <input id="self-name" type="text" placeholder="Dein Name" autocomplete="name">
+      <input id="self-email" type="email" placeholder="Deine E-Mail" autocomplete="email" autocapitalize="none">
+      <div class="acts"><button class="go" id="self-btn" type="button">Freischalten</button></div>
+      <div class="err" id="self-err"></div>
+      <div class="ok" id="self-ok" hidden>Fertig. <a href="/">App öffnen</a></div>
+    </div>
+
+    <div class="acts" style="margin-top:22px"><button id="logout" type="button">Abmelden</button></div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'tp_admin', timer = null;
+  function key() { return localStorage.getItem(KEY) || ''; }
+
+  async function call(path, body) {
+    var r = await fetch(path, {
+      method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'same-origin',
+      headers: Object.assign({ 'x-admin-key': key() }, body ? { 'content-type': 'application/json' } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, json: j };
+  }
+
+  function ago(ms) {
+    var m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (m < 1) return 'gerade eben';
+    if (m < 60) return 'vor ' + m + ' Min.';
+    var h = Math.round(m / 60);
+    if (h < 48) return 'vor ' + h + ' Std.';
+    return 'vor ' + Math.round(h / 24) + ' Tagen';
+  }
+
+  function item(r, buttons) {
+    var box = document.createElement('div'); box.className = 'box';
+    var row = document.createElement('div'); row.className = 'row';
+    var grow = document.createElement('div'); grow.className = 'grow';
+    var name = document.createElement('div'); name.className = 'name';
+    name.textContent = r.name || 'Ohne Name';
+    var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = String(r.lang || '').toUpperCase();
+    name.appendChild(tag);
+    var mail = document.createElement('div'); mail.className = 'mail'; mail.textContent = r.email + ' · ' + ago(r.created);
+    grow.append(name, mail); row.appendChild(grow); box.appendChild(row);
+    var acts = document.createElement('div'); acts.className = 'acts';
+    buttons.forEach(function (b) {
+      var el = document.createElement('button'); el.type = 'button'; el.textContent = b.label; if (b.cls) el.className = b.cls;
+      el.addEventListener('click', function () { b.run(r); });
+      acts.appendChild(el);
+    });
+    box.appendChild(acts);
+    return box;
+  }
+
+  function fill(id, rows, buttons, none) {
+    var host = $(id); host.textContent = '';
+    if (!rows.length) { var e = document.createElement('div'); e.className = 'empty'; e.textContent = none; host.appendChild(e); return; }
+    rows.forEach(function (r) { host.appendChild(item(r, buttons)); });
+  }
+
+  async function decide(id, action) {
+    var r = await call('/api/admin/decide', { id: id, action: action });
+    if (r.status === 200) refresh();
+  }
+
+  async function refresh() {
+    var r = await call('/api/admin/list');
+    if (r.status === 401) { $('panel').hidden = true; $('login').hidden = false; $('login-err').textContent = 'Der Schlüssel stimmt nicht.'; localStorage.removeItem(KEY); return; }
+    if (r.status !== 200) { $('login-err').textContent = 'Der Dienst ist gerade nicht erreichbar.'; return; }
+    $('login').hidden = true; $('panel').hidden = false;
+    var all = r.json.requests || [];
+    var del = { label: 'Löschen', cls: 'bad', run: function (x) { if (confirm('Alle Daten von ' + x.email + ' löschen?')) call('/api/admin/delete', { email: x.email }).then(refresh); } };
+    fill('pending', all.filter(function (x) { return x.status === 'pending'; }), [
+      { label: 'Freigeben', cls: 'go', run: function (x) { decide(x.id, 'approve'); } },
+      { label: 'Ablehnen', cls: 'bad', run: function (x) { decide(x.id, 'deny'); } }
+    ], 'Keine offenen Anfragen.');
+    fill('approved', all.filter(function (x) { return x.status === 'approved'; }), [
+      { label: 'Sperren', cls: 'bad', run: function (x) { if (confirm(x.email + ' sperren?')) decide(x.id, 'revoke'); } }
+    ], 'Noch niemand.');
+    fill('other', all.filter(function (x) { return x.status === 'denied' || x.status === 'revoked'; }), [
+      { label: 'Doch freigeben', run: function (x) { decide(x.id, 'approve'); } }, del
+    ], 'Nichts.');
+  }
+
+  function start() { refresh(); clearInterval(timer); timer = setInterval(function () { if (!document.hidden && key()) refresh(); }, 15000); }
+
+  $('login-btn').addEventListener('click', function () { localStorage.setItem(KEY, $('key').value.trim()); $('login-err').textContent = ''; start(); });
+  $('key').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('login-btn').click(); });
+  $('logout').addEventListener('click', function () { localStorage.removeItem(KEY); location.reload(); });
+  $('self-btn').addEventListener('click', async function () {
+    $('self-err').textContent = ''; $('self-ok').hidden = true;
+    var r = await call('/api/admin/self', { email: $('self-email').value, name: $('self-name').value });
+    if (r.status === 200) { $('self-ok').hidden = false; refresh(); } else { $('self-err').textContent = r.json.error === 'email' ? 'Bitte eine gültige E-Mail eingeben.' : 'Das hat nicht geklappt.'; }
+  });
+
+  if (key()) start();
+})();
+</script>
+</body>
+</html>

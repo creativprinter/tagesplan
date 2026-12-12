@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0f0e">
+<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="pragma" content="no-cache">
+<meta http-equiv="expires" content="0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f0f0e'/%3E%3Cline x1='256' y1='110' x2='256' y2='400' stroke='%234ade80' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230f0f0e'/%3E%3Cline x1='256' y1='110' x2='256' y2='400' stroke='%234ade80' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Tagesplan</title>
+<meta name="claude:search" content="A dark mobile daily planner and to-do list. Add tasks, tick them off, set reminders and watch a progress ring fill. Includes a compact list of recurring daily items with a counter. Similar to a habit tracker or checklist app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0e;
+  --bg-card: #1a1918;
+  --bg-input: #1a1918;
+  --text: #f0ece6;
+  --text-secondary: #7a756e;
+  --text-muted: #4a4640;
+  --accent: #4ade80;
+  --accent-dim: rgba(74,222,128,0.12);
+  --accent-glow: rgba(74,222,128,0.25);
+  --border: #2a2826;
+  --done-text: #4a4640;
+  --danger: #ef4444;
+  --danger-bg: rgba(239,68,68,0.15);
+  --warn: #facc15;
+  --warn-dim: rgba(250,204,21,0.12);
+  --radius: 16px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; background: var(--bg); overflow: hidden; }
+body {
+  height: 100%; background: var(--bg); color: var(--text); display: flex; flex-direction: column;
+  max-width: 480px; margin: 0 auto; overflow: hidden; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header { padding: calc(env(safe-area-inset-top, 20px) + 10px) 24px 0; flex-shrink: 0; }
+.title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.title-left { display: flex; flex-direction: column; }
+h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1; }
+.hijri-line { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-top: 3px; }
+.app-logo { flex-shrink: 0; border-radius: 8px; }
+
+.progress-wrap { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
+.progress-ring { transform: rotate(-90deg); width: 52px; height: 52px; }
+.progress-ring-bg { fill: none; stroke: var(--border); stroke-width: 4; }
+.progress-ring-fill { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; filter: drop-shadow(0 0 4px var(--accent-glow)); }
+.progress-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--accent); }
+
+.input-area { padding: 0 24px 14px; flex-shrink: 0; }
+.input-row { display: flex; gap: 10px; }
+.input-row input[type="text"] {
+  flex: 1; min-width: 0; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-input); color: var(--text); font: inherit; font-size: 16px; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-row input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.input-row input[type="text"]::placeholder { color: var(--text-muted); }
+
+.add-btn {
+  width: 44px; height: 44px; border: none; border-radius: var(--radius); background: var(--accent); color: #000;
+  font-size: 22px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: transform 0.15s;
+}
+.add-btn:active { transform: scale(0.92); }
+
+.list-area { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 24px 60px; -webkit-overflow-scrolling: touch; }
+
+.section-label {
+  font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase;
+  letter-spacing: 0.08em; padding: 20px 0 10px; position: sticky; top: 0; background: var(--bg); z-index: 2;
+}
+
+.task { position: relative; overflow: hidden; border-radius: var(--radius); margin-bottom: 10px; animation: slideIn 0.3s ease; }
+@keyframes slideIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideOut { from { opacity:1; transform:translateX(0); max-height:80px; margin-bottom:8px; } to { opacity:0; transform:translateX(-100%); max-height:0; margin-bottom:0; } }
+.task.removing { animation: slideOut 0.3s ease forwards; pointer-events: none; }
+
+.task-delete-bg {
+  position: absolute; inset: 0; background: var(--danger); display: flex; align-items: center;
+  justify-content: flex-end; padding-right: 20px; border-radius: var(--radius);
+}
+.task-delete-bg svg { width: 22px; height: 22px; stroke: #fff; opacity: 0.9; }
+
+.task-inner {
+  position: relative; display: flex; align-items: center; gap: 14px; padding: 16px;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); transition: transform 0.15s ease; z-index: 1; touch-action: pan-y;
+}
+.task.done .task-inner { opacity: 0.5; }
+
+.checkbox {
+  flex-shrink: 0; width: 26px; height: 26px; border: 2px solid var(--text-muted); border-radius: 50%;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+}
+.checkbox:active { transform: scale(0.85); }
+.task.done .checkbox { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.task.done .checkbox::after { content:''; width:6px; height:10px; border: solid #000; border-width:0 2.5px 2.5px 0; transform: rotate(45deg) translate(-1px,-1px); }
+
+.task-content { flex: 1; min-width: 0; }
+.task-text { font-size: 16px; font-weight: 500; line-height: 1.35; word-break: break-word; }
+.task.done .task-text { text-decoration: line-through; color: var(--done-text); font-weight: 400; }
+
+.task-sub { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.task-sub.recurring-tag { color: #818cf8; }
+.task-sub svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+.task-reminder-info { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 12px; color: var(--warn); font-weight: 500; }
+.task-reminder-info svg { width: 12px; height: 12px; stroke: var(--warn); flex-shrink: 0; }
+.task-reminder-info.fired { color: var(--danger); }
+.task-reminder-info.fired svg { stroke: var(--danger); }
+
+/* Counter */
+.counter-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.counter-btn {
+  width: 36px; height: 36px; border: none; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700;
+  transition: transform 0.1s; -webkit-tap-highlight-color: transparent;
+}
+.counter-btn:active { transform: scale(0.85); }
+.counter-btn.minus { background: var(--border); color: var(--text-secondary); }
+.counter-btn.plus { background: var(--accent-dim); color: var(--accent); }
+.counter-val { font-size: 14px; font-weight: 700; min-width: 50px; text-align: center; color: var(--accent); }
+
+.rec-group { background: var(--bg-card); border-radius: var(--radius); padding: 0 18px; margin-bottom: 10px; }
+.rec { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.rec:last-child { border-bottom: none; }
+.rec .checkbox { width: 22px; height: 22px; }
+.rec-text { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; }
+.rec.done .rec-text { text-decoration: line-through; color: var(--done-text); font-weight: 400; }
+.rec.done .checkbox, .times-row.done .checkbox { background: var(--accent); border-color: var(--accent); }
+.rec.done .checkbox::after, .times-row.done .checkbox::after { content:''; width:5px; height:9px; border: solid #000; border-width:0 2px 2px 0; transform: rotate(45deg) translate(-1px,-1px); }
+.rec-count { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rec .counter-btn { width: 30px; height: 30px; font-size: 16px; }
+
+.reminder-btn {
+  flex-shrink: 0; width: 32px; height: 32px; border: none; background: none; cursor: pointer;
+  border-radius: 8px; display: flex; align-items: center; justify-content: center; opacity: 0.35; transition: all 0.15s;
+}
+.reminder-btn:active { transform: scale(0.9); }
+.reminder-btn:hover, .reminder-btn.has-reminder { opacity: 1; }
+.reminder-btn.has-reminder { background: var(--warn-dim); }
+.reminder-btn svg { width: 18px; height: 18px; stroke: var(--text-secondary); fill: none; }
+.reminder-btn.has-reminder svg { stroke: var(--warn); }
+
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0); z-index: 100;
+  align-items: flex-end; justify-content: center; backdrop-filter: blur(0px);
+  transition: background 0.35s ease, backdrop-filter 0.35s ease;
+}
+.modal-overlay.open { display: flex; }
+.modal-overlay.visible { background: rgba(0,0,0,0.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.modal {
+  width: 100%; max-width: 480px; background: var(--bg-card); border-radius: 24px 24px 0 0;
+  padding: 28px 24px calc(env(safe-area-inset-bottom, 10px) + 14px);
+  transform: translateY(100%); opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+  box-shadow: 0 -12px 48px rgba(0,0,0,0.5); border-top: 1px solid var(--border);
+  max-height: 92vh; overflow-y: auto;
+}
+.modal-overlay.visible .modal { transform: translateY(0); opacity: 1; }
+.modal-overlay.closing .modal { transform: translateY(100%); opacity: 0; transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), opacity 0.25s ease; }
+.modal-overlay.closing { background: rgba(0,0,0,0); backdrop-filter: blur(0px); }
+.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.modal-task-name { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.time-picker-row { display: flex; gap: 12px; margin-bottom: 20px; }
+.time-picker-row input[type="time"] {
+  flex: 1; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); color: var(--text); font: inherit; font-size: 18px; outline: none; -webkit-appearance: none;
+}
+.time-picker-row input[type="time"]:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 10px; }
+.modal-btn {
+  flex: 1; padding: 14px; border: none; border-radius: var(--radius); font: inherit; font-size: 15px;
+  font-weight: 600; cursor: pointer; transition: transform 0.15s;
+}
+.modal-btn:active { transform: scale(0.96); }
+.modal-btn.primary { background: var(--accent); color: #000; }
+.modal-btn.secondary { background: var(--border); color: var(--text-secondary); }
+.modal-btn.danger-btn { background: var(--danger-bg); color: var(--danger); }
+
+.toast {
+  display: none; position: fixed; top: calc(env(safe-area-inset-top, 12px) + 12px); left: 20px; right: 20px;
+  max-width: 440px; margin: 0 auto; background: var(--bg-card); border: 1.5px solid var(--warn);
+  border-radius: var(--radius); padding: 16px 18px; z-index: 200; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  animation: toastIn 0.3s ease;
+}
+.toast.show { display: block; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+.toast-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.toast-header svg { width: 18px; height: 18px; stroke: var(--warn); flex-shrink: 0; }
+.toast-title { font-size: 14px; font-weight: 700; color: var(--warn); }
+.toast-body { font-size: 15px; font-weight: 500; }
+.toast-close { position: absolute; top: 12px; right: 14px; border: none; background: none; color: var(--text-muted); font-size: 18px; cursor: pointer; padding: 4px; }
+
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto;
+  padding: 4px 24px 0;
+  display: flex; justify-content: center; gap: 12px;
+  background: linear-gradient(to top, var(--bg) 70%, transparent); z-index: 5;
+}
+.bar-btn {
+  padding: 10px 22px; border: 1.5px solid var(--border); border-radius: 100px; background: none;
+  color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+}
+.bar-btn:active { transform: scale(0.95); }
+.bar-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.bar-btn.danger { border-color: transparent; color: var(--danger); }
+.bar-btn.danger:active { background: var(--danger-bg); }
+.bar-btn.hidden { display: none; }
+
+.empty { text-align: center; padding: 0 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+.empty-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.empty-sub { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.prayer-time { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; margin-left: auto; padding-left: 8px; }
+.rec.next-prayer .rec-text { color: var(--accent); }
+.rec.next-prayer .prayer-time { color: var(--accent); font-weight: 600; }
+.city-row { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+.city-row svg { width: 11px; height: 11px; stroke: currentColor; flex-shrink: 0; }
+.city-row:active { color: var(--text-secondary); }
+.loc-hint { display:block; width:100%; margin-top:12px; padding:0; border:none; background:none; color:var(--text-secondary); font:inherit; font-size:12px; line-height:1.5; text-align:center; cursor:pointer; }
+.loc-hint[hidden] { display:none; }
+.city-edit { padding: 5px 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text); font: inherit; font-size: 16px; outline: none; width: 120px; }
+.city-edit:focus { border-color: var(--accent); }
+.section-label.adhkar-lbl { color: #818cf8; }
+.nav-fabs { position: fixed; bottom: 30px; right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 10; }
+.nav-fab { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.5); transition: transform 0.15s, box-shadow 0.15s; -webkit-tap-highlight-color: transparent; }
+.nav-fab:active { transform: scale(0.88); }
+.nav-fab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-fab.adhkar-fab svg { stroke: #818cf8; }
+.nav-fab.sabah-fab svg { stroke: #facc15; }
+.nav-fab.times-fab svg { stroke: #60a5fa; }
+.times-row { display:flex; align-items:center; gap:14px; padding:14px 16px; border-bottom:1px solid var(--border); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.times-row:last-child { border-bottom:none; }
+.times-name { flex:1; font-size:15px; font-weight:500; }
+.times-row.done .times-name { color:var(--done-text); }
+.times-val { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--text-secondary); }
+.times-row.next .times-name, .times-row.next .times-val { color:var(--accent); font-weight:700; }
+
+#splash { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 1s ease; }
+#splash.fade-out { opacity: 0; pointer-events: none; }
+.splash-bismillah { font-size: 34px; color: var(--accent); direction: rtl; letter-spacing: 1px; text-shadow: 0 0 24px var(--accent-glow); }
+.splash-sub { font-size: 13px; color: var(--text-secondary); margin-top: 14px; letter-spacing: 0.5px; font-weight: 500; }
+.empty-quote { font-size: 17px; font-weight: 500; line-height: 1.5; color: var(--text); font-style: italic; margin-bottom: 10px; }
+.empty-imam { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+.empty-src { font-size: 11px; color: var(--text-secondary); opacity: 0.7; margin-top: 4px; }
+.cat-row { display: flex; gap: 6px; padding: 6px 24px 12px; flex-shrink: 0; }
+.cat-btn { padding: 4px 10px; border-radius: 100px; border: 1.5px solid var(--border); background: none; color: var(--text-secondary); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 4px; }
+.cat-btn:active { transform: scale(0.95); }
+.cat-btn.active { border-color: var(--c-col); color: var(--c-col); background: var(--c-bg); }
+.cat-btn .cdot { width: 7px; height: 7px; border-radius: 50%; background: var(--c-col); }
+.cat-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; margin-top: 3px; }
+.cat-tag .cdot { width: 6px; height: 6px; border-radius: 50%; }
+.lang-btn { border: none; background: var(--border); color: var(--text-secondary); font: inherit; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.05em; }
+.lang-btn:active { transform: scale(0.92); }
+#nl-badge-frame { display: none !important; }
+.set-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin: 18px 0 8px; }
+.set-lang-row { display: flex; gap: 2px; background: var(--bg); border-radius: 10px; padding: 3px; }
+.set-lang-btn { flex: 1; padding: 10px 0; border: none; background: transparent; color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; }
+.set-lang-btn.active { background: var(--accent); color: #0f0f0e; }
+[lang="ar"] .empty-quote { font-style: normal; font-size: 19px; line-height: 1.9; }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-bismillah">بِسْمِ ٱللَّهِ</div>
+  <div class="splash-sub">Im Namen Allahs</div>
+</div>
+
+<div class="header">
+  <div class="title-row">
+    <div class="title-left">
+      <h1>Tagesplan</h1>
+      <div class="hijri-line" id="hijri-line"></div>
+    </div>
+    <button class="lang-btn" id="lang-toggle"></button>
+    <div class="progress-wrap" id="progress-wrap">
+      <svg class="progress-ring" viewBox="0 0 52 52">
+        <circle class="progress-ring-bg" cx="26" cy="26" r="22"/>
+        <circle class="progress-ring-fill" id="ring" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"/>
+      </svg>
+      <div class="progress-text" id="progress-text">0%</div>
+    </div>
+  </div>
+</div>
+
+<div class="input-area">
+  <div class="input-row">
+    <input type="text" id="input" placeholder="Was steht an?" enterkeyhint="done" autocomplete="off">
+    <button class="add-btn" id="add-btn">+</button>
+  </div>
+</div>
+
+<div class="cat-row" id="cat-row">
+  <button class="cat-btn active" data-cat="" style="--c-col:#7a756e;--c-bg:rgba(122,117,110,0.12)"><span class="cdot"></span>Alle</button>
+  <button class="cat-btn" data-cat="arbeit" style="--c-col:#60a5fa;--c-bg:rgba(96,165,250,0.12)"><span class="cdot"></span>Arbeit</button>
+  <button class="cat-btn" data-cat="privat" style="--c-col:#a78bfa;--c-bg:rgba(167,139,250,0.12)"><span class="cdot"></span>Privat</button>
+  <button class="cat-btn" data-cat="deen" style="--c-col:#4ade80;--c-bg:rgba(74,222,128,0.12)"><span class="cdot"></span>Deen</button>
+</div>
+
+<div class="list-area" id="list"></div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">Erinnerung</div>
+    <div class="modal-task-name" id="modal-task-name"></div>
+    <div class="time-picker-row">
+      <input type="time" id="reminder-time" value="09:00">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" id="modal-cancel">Abbrechen</button>
+      <button class="modal-btn danger-btn" id="modal-remove" style="display:none">Entfernen</button>
+      <button class="modal-btn primary" id="modal-save">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <button class="toast-close" id="toast-close">&times;</button>
+  <div class="toast-header">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <div class="toast-title">Erinnerung</div>
+  </div>
+  <div class="toast-body" id="toast-body"></div>
+</div>
+
+<div class="nav-fabs">
+  <button class="nav-fab sabah-fab" id="nav-routine" title="Morgen/Abend-Adhkar">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+  </button>
+  <button class="nav-fab" id="nav-prayer" title="Gebete">
+    <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+  <button class="nav-fab times-fab" id="nav-times" title="Gebetszeiten">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+  </button>
+</div>
+
+<div class="modal-overlay" id="prayer-panel">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="modal-title" style="margin-bottom:0">Abend-Adhkar</div>
+    </div>
+    <div id="prayer-routine-list"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="modal-btn secondary" id="prayer-close">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="adhkar-panel">
+  <div class="modal">
+    <div class="modal-title">Adhkar</div>
+    <div id="adhkar-list" style="margin-bottom:16px"></div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" id="adhkar-close">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="times-panel">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="modal-title" style="margin-bottom:0">Gebetszeiten</div>
+      <div class="city-row" style="cursor:default">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="times-city"></span>
+      </div>
+    </div>
+    <div id="times-list"></div>
+    <button class="loc-hint" id="loc-hint" type="button" hidden></button>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="modal-btn secondary" id="times-close">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="routine-panel">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="modal-title" style="margin-bottom:0" id="routine-title">Morgen-Adhkar</div>
+    </div>
+    <div id="routine-list"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <button class="modal-btn secondary" id="routine-close">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="settings-panel">
+  <div class="modal">
+    <div class="modal-title" id="settings-title">Einstellungen</div>
+    <div class="set-label" id="settings-lang-label">Sprache</div>
+    <div class="set-lang-row">
+      <button class="set-lang-btn" data-lang="de" lang="de">Deutsch</button>
+      <button class="set-lang-btn" data-lang="ar" lang="ar">العربية</button>
+      <button class="set-lang-btn" data-lang="ru" lang="ru">Русский</button>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" id="settings-close">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <button class="bar-btn active" id="tab-open">!</button>
+  <button class="bar-btn" id="tab-done">&#10003;</button>
+  <button class="bar-btn danger hidden" id="clear-btn">Löschen</button>
+</div>
+
+<script>
+const KEY = 'tagesplan_v2';
+
+const $ = id => document.getElementById(id);
+const input = $('input');
+const listEl = $('list');
+const ring = $('ring');
+const progressText = $('progress-text');
+const progressWrap = $('progress-wrap');
+const clearBtn = $('clear-btn');
+const modal = $('modal');
+const toast = $('toast');
+const circumference = 2 * Math.PI * 22;
+let filter = 'open';
+let editingTaskId = null;
+let selectedCat = '';
+const CAT_COLORS = {arbeit:'#60a5fa',privat:'#a78bfa',deen:'#4ade80'};
+const LANGS=['de','ar','ru'];
+const LANG_KEY='tagesplan_lang';
+function detectLang() { const l = String((navigator.languages && navigator.languages[0]) || navigator.language || 'de').slice(0, 2).toLowerCase(); return LANGS.includes(l) ? l : 'de'; }
+let currentLang=localStorage.getItem(LANG_KEY)||detectLang();
+const T={
+  de:{title:'Tagesplan',placeholder:'Was steht an?',open:'!',done:'✓',clear:'Löschen',reminder:'Erinnerung',cancel:'Abbrechen',remove:'Entfernen',save:'Speichern',close:'Schließen',morgen:'Morgen-Adhkar',abend:'Abend-Adhkar',gebetszeiten:'Gebetszeiten',gate_title:'Zugang anfordern',gate_placeholder:'Deine E-Mail',gate_btn:'Bestätigungslink senden',gate_sent:'Bestätigungslink wurde an deine E-Mail gesendet!',gate_invalid:'Bitte gib eine gültige E-Mail ein.',gate_error:'Fehler beim Senden.',cat_alle:'Alle',cat_arbeit:'Arbeit',cat_privat:'Privat',cat_deen:'Deen',tage:['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],monate:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']},
+  ar:{title:'خطة اليوم',placeholder:'ماذا عندك؟',open:'!',done:'✓',clear:'حذف',reminder:'تذكير',cancel:'إلغاء',remove:'حذف',save:'حفظ',close:'إغلاق',morgen:'أذكار الصباح',abend:'أذكار المساء',gebetszeiten:'مواقيت الصلاة',gate_title:'طلب الوصول',gate_placeholder:'بريدك الإلكتروني',gate_btn:'إرسال رابط التأكيد',gate_sent:'تم إرسال رابط التأكيد!',gate_invalid:'يرجى إدخال بريد إلكتروني صحيح.',gate_error:'خطأ في الإرسال.',cat_alle:'الكل',cat_arbeit:'عمل',cat_privat:'خاص',cat_deen:'دين',tage:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],monate:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']},
+  ru:{title:'План дня',placeholder:'Что на повестке?',open:'!',done:'✓',clear:'Удалить',reminder:'Напоминание',cancel:'Отмена',remove:'Удалить',save:'Сохранить',close:'Закрыть',morgen:'Утренние азкары',abend:'Вечерние азкары',gebetszeiten:'Время намаза',gate_title:'Запросить доступ',gate_placeholder:'Ваш email',gate_btn:'Отправить ссылку',gate_sent:'Ссылка отправлена на вашу почту!',gate_invalid:'Введите корректный email.',gate_error:'Ошибка при отправке.',cat_alle:'Все',cat_arbeit:'Работа',cat_privat:'Личное',cat_deen:'Дин',tage:['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],monate:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']}
+};
+Object.assign(T.de,{splash:'Im Namen Allahs',remindedAt:'Erinnert um {t} Uhr',timeAt:'{t} Uhr',daily:'täglich',allDone:'Alhamdulillah',emptyDone:'Alles Lob gebührt Allah',notifTitle:'Tagesplan — Erinnerung',adhkar:'Adhkar',morgenTitle:'Morgen-Adhkar (as-Sabah)',abendTitle:'Abend-Adhkar (al-Masa)',settings:'Einstellungen',language:'Sprache',backup:'Datensicherung',backupHint:'Speichere deine Aufgaben als Datei, zum Beispiel vor einem Handywechsel.',backupSave:'Sicherung speichern',backupLoad:'Sicherung laden',backupConfirm:'Deine jetzigen Aufgaben werden durch die Sicherung ersetzt. Fortfahren?',backupDone:'Sicherung geladen',backupBad:'Diese Datei ist keine Tagesplan-Sicherung.'});
+Object.assign(T.ar,{splash:'باسم الله',remindedAt:'تم التذكير الساعة {t}',timeAt:'الساعة {t}',daily:'يوميًا',allDone:'الحمد لله',emptyDone:'الحمد لله رب العالمين',notifTitle:'خطة اليوم — تذكير',adhkar:'الأذكار',morgenTitle:'أذكار الصباح',abendTitle:'أذكار المساء',settings:'الإعدادات',language:'اللغة',backup:'النسخ الاحتياطي',backupHint:'احفظ مهامك في ملف، مثلاً قبل تغيير هاتفك.',backupSave:'حفظ نسخة',backupLoad:'استعادة نسخة',backupConfirm:'سيتم استبدال مهامك الحالية بالنسخة المحفوظة. هل تريد المتابعة؟',backupDone:'تمت استعادة النسخة',backupBad:'هذا الملف ليس نسخة من خطة اليوم.'});
+Object.assign(T.ru,{splash:'Во имя Аллаха',remindedAt:'Напомнено в {t}',timeAt:'{t}',daily:'ежедневно',allDone:'Альхамдулиллях',emptyDone:'Вся хвала Аллаху',notifTitle:'План дня — напоминание',adhkar:'Азкары',morgenTitle:'Утренние азкары',abendTitle:'Вечерние азкары',settings:'Настройки',language:'Язык',backup:'Резервная копия',backupHint:'Сохраните задачи в файл, например перед сменой телефона.',backupSave:'Сохранить копию',backupLoad:'Загрузить копию',backupConfirm:'Текущие задачи будут заменены копией. Продолжить?',backupDone:'Копия загружена',backupBad:'Этот файл не является копией Плана дня.'});
+// Stored names stay unchanged; these are only for display.
+Object.assign(T.de,{here:'Dein Standort',approx:'(ungefähr)',unknown:'Standort nicht erkannt',locHint:'Standort nicht freigegeben, die Zeiten sind ungefähr. Tippe hier, um ihn zu erlauben.',locDenied:'Der Standort ist gesperrt. Erlaube ihn in den Einstellungen deines Geräts für diese Seite.'});
+Object.assign(T.ar,{here:'موقعك',approx:'(تقريبي)',unknown:'الموقع غير معروف',locHint:'الموقع غير مفعّل، لذا الأوقات تقريبية. اضغط هنا للسماح به.',locDenied:'الموقع محظور. اسمح به من إعدادات جهازك لهذه الصفحة.'});
+Object.assign(T.ru,{here:'Ваше местоположение',approx:'(примерно)',unknown:'Местоположение не определено',locHint:'Геолокация не разрешена, время примерное. Нажмите здесь, чтобы разрешить.',locDenied:'Геолокация заблокирована. Разрешите её в настройках устройства для этой страницы.'});
+const NAMES={
+  ar:{Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء',Astaghfirullah:'أستغفر الله',SubhanAllah:'سبحان الله',Alhamdulillah:'الحمد لله','Allahu Akbar':'الله أكبر','Ayat al-Kursi':'آية الكرسي','Al-Ikhlas':'سورة الإخلاص','Al-Falaq':'سورة الفلق','An-Nas':'سورة الناس','La ilaha illallah':'لا إله إلا الله'},
+  ru:{Fajr:'Фаджр',Dhuhr:'Зухр',Asr:'Аср',Maghrib:'Магриб',Isha:'Иша',Astaghfirullah:'Астагфируллах',SubhanAllah:'СубханАллах',Alhamdulillah:'Альхамдулиллях','Allahu Akbar':'Аллаху Акбар','Ayat al-Kursi':'Аят аль-Курси','Al-Ikhlas':'Аль-Ихляс','Al-Falaq':'Аль-Фаляк','An-Nas':'Ан-Нас','La ilaha illallah':'Ля иляха илляЛлах'},
+  de:{}
+};
+function nm(x){return (NAMES[currentLang]||{})[x]||x;}
+const LOCALES={de:'de-DE',ar:'ar-u-ca-gregory-nu-latn',ru:'ru-RU'};
+function t(key){return T[currentLang][key]||T.de[key]||key;}
+function CAT_LABELS_FN(){return{arbeit:t('cat_arbeit'),privat:t('cat_privat'),deen:t('cat_deen')};}
+const CAT_LABELS = {arbeit:'Arbeit',privat:'Privat',deen:'Deen'};
+
+ring.style.strokeDasharray = circumference;
+
+
+const splashEl = $('splash');
+if (splashEl) { setTimeout(() => { splashEl.classList.add('fade-out'); setTimeout(() => splashEl.remove(), 800); }, 1800); }
+
+const RECURRING = [
+  { text: 'Fajr', recurring: true, group: 'prayer' },
+  { text: 'Dhuhr', recurring: true, group: 'prayer' },
+  { text: 'Asr', recurring: true, group: 'prayer' },
+  { text: 'Maghrib', recurring: true, group: 'prayer' },
+  { text: 'Isha', recurring: true, group: 'prayer' }
+];
+const ADHKAR_ITEMS = [
+  { text: 'Astaghfirullah', recurring: true, counter: 0, target: 1000, group: 'adhkar' },
+  { text: 'SubhanAllah', recurring: true, counter: 0, target: 33, group: 'adhkar' },
+  { text: 'Alhamdulillah', recurring: true, counter: 0, target: 33, group: 'adhkar' },
+  { text: 'Allahu Akbar', recurring: true, counter: 0, target: 34, group: 'adhkar' }
+];
+const SABAH_ADHKAR = [
+  {text:'Ayat al-Kursi',target:1},{text:'Al-Ikhlas',target:3},{text:'Al-Falaq',target:3},{text:'An-Nas',target:3},
+  {text:'Alhamdulillah',target:33},{text:'SubhanAllah',target:33},{text:'Allahu Akbar',target:34},{text:'Astaghfirullah',target:100},{text:'La ilaha illallah',target:10}
+];
+const IMAM_QUOTES = [
+  {"p": "shafii", "ar": "العلم ما نفع، ليس العلم ما حفظ", "de": "Wissen ist, was nützt — nicht, was man auswendig gelernt hat.", "ru": "Знание — то, что приносит пользу, а не то, что заучено.", "b": "siyar", "r": "10/89"},
+  {"p": "ibnqayyim", "ar": "إضاعة الوقت أشد من الموت لأن إضاعة الوقت تقطعك عن الله والدار الآخرة والموت يقطعك عن الدنيا وأهلها", "de": "Zeit zu verschwenden ist schlimmer als der Tod: Es trennt dich von Allah und dem Jenseits, der Tod nur vom Diesseits.", "ru": "Потеря времени хуже смерти: она отрезает тебя от Аллаха и вечной жизни, а смерть — лишь от этого мира.", "b": "fawaid", "r": "1/31"},
+  {"p": "malik", "ar": "إن العلم ليس بكثرة الرواية ولكنه نور يجعله الله في القلوب", "de": "Wissen besteht nicht darin, viel zu überliefern. Es ist ein Licht, das Allah in die Herzen legt.", "ru": "Знание — не в обилии пересказанного. Это свет, который Аллах вкладывает в сердца.", "b": "jami", "r": "1398"},
+  {"p": "ghazali", "ar": "العلم بلا عمل جنون والعمل بغير علم لا يكون", "de": "Wissen ohne Taten ist Torheit, und Taten ohne Wissen sind nichts.", "ru": "Знание без дел — безумие, а дел без знания не бывает.", "b": "walad", "r": ""},
+  {"p": "ahmad", "ar": "إنما هو طعام دون طعام ولباس دون لباس وإنها أيام قلائل", "de": "Es ist nur Essen statt anderen Essens und Kleidung statt anderer Kleidung — und es sind nur wenige Tage.", "ru": "Это лишь еда вместо другой еды и одежда вместо другой одежды, а дней этих немного.", "b": "siyar", "r": "11/215"},
+  {"p": "hasan", "ar": "ابن آدم إنما أنت أيام كلما ذهب يوم ذهب بعضك", "de": "Sohn Adams, du bestehst nur aus Tagen. Mit jedem Tag, der geht, geht ein Teil von dir.", "ru": "О сын Адама, ты — лишь дни. С каждым ушедшим днём уходит часть тебя.", "b": "siyar", "r": "4/585"},
+  {"p": "nawawi", "ar": "الدنيا دار نفاذ لا دار إخلاد ودار عبور لا دار حبور", "de": "Das Diesseits ist ein Ort, der vergeht, nicht bleibt — ein Durchgang, keine Wohnung der Freude.", "ru": "Этот мир — обитель тленная, а не вечная; он переправа, а не дом блаженства.", "b": "bustan", "r": "1/6"},
+  {"p": "shafii", "ar": "رضى الناس غاية لا تدرك", "de": "Alle Menschen zufriedenzustellen ist ein Ziel, das man nie erreicht.", "ru": "Угодить всем людям — цель, которой не достичь.", "b": "siyar", "r": "10/89"},
+  {"p": "abuhanifa", "ar": "ما جاء عن الرسول صلى الله عليه وسلم فعلى الرأس والعين", "de": "Was vom Gesandten ﷺ kommt, nehmen wir von ganzem Herzen an.", "ru": "То, что пришло от Посланника ﷺ, мы принимаем всей душой.", "b": "siyar", "r": "6/401"},
+  {"p": "ibnqayyim", "ar": "الدنيا من أولها إلى آخرها لا تساوي غم ساعة", "de": "Das ganze Diesseits, von Anfang bis Ende, ist nicht den Kummer einer Stunde wert.", "ru": "Весь этот мир от начала до конца не стоит и часа печали.", "b": "fawaid", "r": "1/31"},
+  {"p": "shafii", "ar": "طلب العلم أفضل من صلاة النافلة", "de": "Das Streben nach Wissen ist besser als das freiwillige Gebet.", "ru": "Поиск знания лучше дополнительной молитвы.", "b": "siyar", "r": "10/23"},
+  {"p": "malik", "ar": "جنة العالم لا أدري فإذا أغفلها أصيبت مقاتله", "de": "Der Schutzschild des Gelehrten ist ‚Ich weiß es nicht‘. Legt er ihn ab, wird er tödlich getroffen.", "ru": "Щит учёного — слова «не знаю». Если он их забывает, он открыт для гибельного удара.", "b": "siyar", "r": "8/77"},
+  {"p": "ghazali", "ar": "النصيحة سهل والمشكل قبولها", "de": "Rat zu geben ist leicht, ihn anzunehmen ist das Schwere.", "ru": "Дать совет легко, трудно его принять.", "b": "walad", "r": ""},
+  {"p": "ibnqayyim", "ar": "من عرف نفسه اشتغل بإصلاحها عن عيوب الناس", "de": "Wer sich selbst kennt, arbeitet an sich, statt auf die Fehler anderer zu schauen.", "ru": "Кто познал себя, занят своим исправлением, а не чужими недостатками.", "b": "fawaid", "r": "1/57"},
+  {"p": "ahmad", "ar": "أخذنا هذا العلم بالذل فلا ندفعه إلا بالذل", "de": "Wir haben dieses Wissen mit Demut erworben, so geben wir es auch nur mit Demut weiter.", "ru": "Мы получили это знание со смирением и передаём его только со смирением.", "b": "siyar", "r": "11/231"},
+  {"p": "hasan", "ar": "فضح الموت الدنيا فلم يترك فيها لذي لب فرحا", "de": "Der Tod hat das Diesseits entlarvt und dem Verständigen darin keinen Grund zum Übermut gelassen.", "ru": "Смерть разоблачила этот мир и не оставила разумному в нём беспечной радости.", "b": "siyar", "r": "4/585"},
+  {"p": "shafii", "ar": "من تعلم القرآن عظمت قيمته", "de": "Wer den Koran lernt, dessen Wert wächst.", "ru": "Кто изучает Коран, того ценность возрастает.", "b": "siyar", "r": "10/24"},
+  {"p": "nawawi", "ar": "أن لا يتعاظم على المتعلمين بل يلين لهم ويتواضع معهم", "de": "Der Lehrer soll sich nicht über die Lernenden erheben, sondern sanft und bescheiden mit ihnen sein.", "ru": "Учителю не следует превозноситься над учениками — пусть будет с ними мягок и скромен.", "b": "tibyan", "r": "1/40"},
+  {"p": "malik", "ar": "إنما أنا بشر أخطئ وأصيب فانظروا في رأيي", "de": "Ich bin nur ein Mensch, ich irre mich und treffe das Richtige. Prüft also meine Meinung.", "ru": "Я всего лишь человек: ошибаюсь и бываю прав. Проверяйте моё мнение.", "b": "jami", "r": "1435"},
+  {"p": "ibnqayyim", "ar": "للعبد ستر بينه وبين الله وستر بينه وبين الناس", "de": "Es gibt einen Schleier zwischen dir und Allah und einen zwischen dir und den Menschen.", "ru": "Есть покров между рабом и Аллахом и покров между ним и людьми.", "b": "fawaid", "r": "1/31"},
+  {"p": "shafii", "ar": "ومن لم يصن نفسه لم ينفعه علمه", "de": "Wer sich selbst nicht bewahrt, dem nützt sein Wissen nicht.", "ru": "Кто не бережёт себя от дурного, тому не поможет его знание.", "b": "siyar", "r": "10/24"},
+  {"p": "abuhanifa", "ar": "لا ينبغي للرجل أن يحدث إلا بما يحفظه من وقت ما سمعه", "de": "Man soll nur weitergeben, was man seit dem Hören genau behalten hat.", "ru": "Передавать следует лишь то, что точно помнишь с того времени, как услышал.", "b": "siyar", "r": "6/401"},
+  {"p": "ghazali", "ar": "العلم المجرد لا يأخذ باليد", "de": "Wissen allein, ohne Taten, rettet dich nicht.", "ru": "Одно лишь знание не выручит тебя.", "b": "walad", "r": ""},
+  {"p": "ahmad", "ar": "الإيمان قول وعمل يزيد وينقص", "de": "Der Glaube ist Wort und Tat; er nimmt zu und ab.", "ru": "Вера — это слова и дела; она растёт и убывает.", "b": "siyar", "r": "11/287"},
+  {"p": "hasan", "ar": "ما حليت الجنة لأمة ما حليت لهذه الأمة ثم لا ترى لها عاشقا", "de": "Keiner Gemeinschaft wurde das Paradies so geschmückt wie dieser — und doch sieht man niemanden, der sich danach sehnt.", "ru": "Ни для одной общины Рай не украшали так, как для этой, а влюблённых в него не видно.", "b": "siyar", "r": "4/578"},
+  {"p": "shafii", "ar": "أصل العلم التثبيت وثمرته السلامة", "de": "Die Grundlage des Wissens ist das Prüfen, und seine Frucht ist die Sicherheit.", "ru": "Основа знания — проверка, а плод его — безопасность от ошибок.", "b": "siyar", "r": "10/40"},
+  {"p": "ibnqayyim", "ar": "دافع الخطرة فإن لم تفعل صارت فكرة", "de": "Wehre den flüchtigen Gedanken ab, sonst wird er zum Vorhaben im Kopf.", "ru": "Отгоняй мимолётную мысль, иначе она станет раздумьем.", "b": "fawaid", "r": "1/31"},
+  {"p": "malik", "ar": "كل أحد يؤخذ من قوله ويترك إلا صاحب هذا القبر", "de": "Von jedem nimmt man Worte an und lehnt andere ab — außer beim Bewohner dieses Grabes ﷺ.", "ru": "Слова любого можно принять или отвергнуть, кроме покоящегося в этой могиле ﷺ.", "b": "siyar", "r": "8/93"},
+  {"p": "nawawi", "ar": "أن يتواضع لمعلمه ويتأدب معه وأن كان أصغر منه سنا", "de": "Sei demütig und höflich zu deinem Lehrer, auch wenn er jünger ist als du.", "ru": "Будь скромен и вежлив с учителем, даже если он моложе тебя.", "b": "tibyan", "r": "1/46"},
+  {"p": "shafii", "ar": "وأصل الورع القناعة وثمرته الراحة", "de": "Die Grundlage der Gottesfurcht ist die Genügsamkeit, und ihre Frucht ist die Ruhe.", "ru": "Основа благочестия — довольство малым, а плод его — покой.", "b": "siyar", "r": "10/41"},
+  {"p": "ghazali", "ar": "لو قرأت العلم مائة سنة وجمعت ألف كتاب لا تكون مستعدا لرحمة الله إلا بالعمل", "de": "Auch wenn du hundert Jahre studierst und tausend Bücher sammelst: Bereit für Allahs Barmherzigkeit wirst du nur durch Taten.", "ru": "Учись хоть сто лет и собери тысячу книг — готовым к милости Аллаха тебя сделают только дела.", "b": "walad", "r": ""},
+  {"p": "ibnqayyim", "ar": "من خلقه الله للجنة لم تزل هداياها تأتيه من المكاره", "de": "Wen Allah für das Paradies erschaffen hat, den erreichen dessen Geschenke immer wieder durch Schweres.", "ru": "Кого Аллах создал для Рая, тому его дары постоянно приходят через тяготы.", "b": "fawaid", "r": "1/32"},
+  {"p": "shafii", "ar": "ما ناظرت أحدا إلا على النصيحة", "de": "Ich habe mit niemandem debattiert, außer um ihm aufrichtig zu raten.", "ru": "Я ни с кем не спорил иначе как ради искреннего наставления.", "b": "siyar", "r": "10/29"},
+  {"p": "malik", "ar": "حق على من طلب العلم أن يكون له وقار وسكينة وخشية", "de": "Wer nach Wissen strebt, soll Würde, Ruhe und Ehrfurcht vor Allah haben.", "ru": "Ищущему знание подобает достоинство, спокойствие и страх перед Аллахом.", "b": "siyar", "r": "8/107"},
+  {"p": "ahmad", "ar": "ما كتبت حديثا إلا وقد عملت به", "de": "Ich habe keinen Hadith aufgeschrieben, ohne nach ihm gehandelt zu haben.", "ru": "Я не записал ни одного хадиса, не поступив по нему.", "b": "siyar", "r": "11/213"},
+  {"p": "hasan", "ar": "أهينوا الدنيا فوالله لأهنأ ما تكون إذا أهنتها", "de": "Haltet das Diesseits gering — bei Allah, es ist am angenehmsten, wenn du es gering hältst.", "ru": "Не возвеличивайте мирское: клянусь Аллахом, оно приятнее всего, когда ты им пренебрегаешь.", "b": "siyar", "r": "4/579"},
+  {"p": "abuhanifa", "ar": "الحكايات عن العلماء ومجالستهم أحب إلي من كثير من الفقه لأنها آداب القوم وأخلاقهم", "de": "Die Berichte über die Gelehrten und das Sitzen bei ihnen sind mir lieber als viel Fiqh — denn so lernt man ihr Benehmen.", "ru": "Рассказы об учёных и общение с ними мне дороже многого из фикха, ведь так перенимают их нравы.", "b": "jami", "r": "819"},
+  {"p": "ibnqayyim", "ar": "لو نفع العلم بلا عمل لما ذم الله سبحانه أحبار أهل الكتاب", "de": "Würde Wissen ohne Taten nützen, hätte Allah die Gelehrten der Schriftbesitzer nicht getadelt.", "ru": "Если бы знание без дел приносило пользу, Аллах не порицал бы учёных людей Писания.", "b": "fawaid", "r": "1/31"},
+  {"p": "ghazali", "ar": "ما لم تعمل لن تجد أجرا", "de": "Solange du nicht handelst, findest du keinen Lohn.", "ru": "Пока не действуешь, не получишь награды.", "b": "walad", "r": ""},
+  {"p": "shafii", "ar": "المراء في الدين يقسي القلب ويورث الضغائن", "de": "Streiterei in der Religion verhärtet das Herz und hinterlässt Groll.", "ru": "Препирательства в религии ожесточают сердце и порождают злобу.", "b": "siyar", "r": "10/28"},
+  {"p": "nawawi", "ar": "أن يطهر قلبه من الأدناس ليصلح لقبول القرآن وحفظه", "de": "Reinige dein Herz, damit es den Koran aufnehmen und bewahren kann.", "ru": "Очисти сердце, чтобы оно было достойно принять и сохранить Коран.", "b": "tibyan", "r": "1/46"},
+  {"p": "malik", "ar": "ما تعلمت العلم إلا لنفسي وما تعلمت ليحتاج الناس إلي", "de": "Ich habe das Wissen für mich selbst gelernt, nicht damit die Menschen auf mich angewiesen sind.", "ru": "Я учился ради самого себя, а не для того, чтобы люди во мне нуждались.", "b": "siyar", "r": "8/66"},
+  {"p": "ibnqayyim", "ar": "من لم ينتفع بعينه لم ينتفع بأذنه", "de": "Wer aus dem, was er sieht, nichts lernt, lernt auch aus dem Gehörten nichts.", "ru": "Кому не идёт впрок увиденное, тому не пойдёт впрок и услышанное.", "b": "fawaid", "r": "1/31"},
+  {"p": "shafii", "ar": "اللبيب العاقل هو الفطن المتغافل", "de": "Der wirklich Kluge bemerkt alles und sieht bewusst über manches hinweg.", "ru": "Истинно умный — тот, кто всё замечает, но на многое закрывает глаза.", "b": "siyar", "r": "10/89"},
+  {"p": "ahmad", "ar": "رأيت الخلوة أروح لقلبي", "de": "Ich fand, dass die Zurückgezogenheit meinem Herzen mehr Ruhe gibt.", "ru": "Я нашёл, что уединение даёт моему сердцу больше покоя.", "b": "siyar", "r": "11/226"},
+  {"p": "hasan", "ar": "بئس الرفيقان الدينار والدرهم لا ينفعانك حتى يفارقاك", "de": "Dinar und Dirham sind schlechte Gefährten: Sie nützen dir erst, wenn sie dich verlassen.", "ru": "Динар и дирхам — плохие спутники: пользу они приносят, лишь когда расстаются с тобой.", "b": "siyar", "r": "4/576"},
+  {"p": "ghazali", "ar": "لا تكن من الأعمال مفلسا ولا من الأحوال خاليا", "de": "Sei nicht arm an Taten und nicht leer im Herzen.", "ru": "Не будь беден делами и пуст душой.", "b": "walad", "r": ""},
+  {"p": "shafii", "ar": "بئس الزاد إلى المعاد العدوان على العباد", "de": "Welch schlechter Proviant für das Jenseits ist das Unrecht an den Menschen.", "ru": "Плохой припас для вечной жизни — притеснение людей.", "b": "siyar", "r": "10/41"},
+  {"p": "abuhanifa", "ar": "هذا الذي نحن فيه رأي لا نجبر أحدا عليه ولا نقول يجب على أحد قبوله بكراهية فمن كان عنده شئ أحسن منه فليأت به", "de": "Was wir sagen, ist eine Meinung. Wir zwingen sie niemandem auf. Wer etwas Besseres hat, soll es bringen.", "ru": "То, что мы говорим, — это мнение. Мы никого к нему не принуждаем. У кого есть лучшее, пусть приведёт.", "b": "intiqa", "r": "1/140"},
+  {"p": "ibnqayyim", "ar": "أعظم الربح في الدنيا أن تشغل نفسك كل وقت بما هو أولى بها وأنفع لها في معادها", "de": "Der größte Gewinn im Diesseits ist, jede Zeit mit dem zu füllen, was dir im Jenseits am meisten nützt.", "ru": "Величайшая прибыль в этом мире — всякий час занимать себя тем, что всего полезнее для вечной жизни.", "b": "fawaid", "r": "1/31"},
+  {"p": "malik", "ar": "ما أفتيت حتى شهد لي سبعون أني أهل لذلك", "de": "Ich gab erst Rechtsauskünfte, nachdem siebzig bezeugt hatten, dass ich dazu fähig bin.", "ru": "Я не выносил фетв, пока семьдесят человек не засвидетельствовали, что я этого достоин.", "b": "siyar", "r": "8/96"},
+  {"p": "nawawi", "ar": "أن يحب له ما يحب لنفسه من الخير", "de": "Der Lehrer soll seinem Schüler das Gute wünschen, das er sich selbst wünscht.", "ru": "Пусть учитель желает ученику того же блага, что и себе.", "b": "tibyan", "r": "1/40"},
+  {"p": "shafii", "ar": "الانقباض عن الناس مكسبة للعداوة والانبساط إليهم مجلبة لقرناء السوء", "de": "Sich von den Menschen abzuschotten bringt Feindschaft; sich ihnen allzu sehr zu öffnen bringt schlechte Gefährten.", "ru": "Отчуждённость от людей порождает вражду, а чрезмерная открытость приводит дурных приятелей.", "b": "siyar", "r": "10/89"},
+  {"p": "ahmad", "ar": "من رد حديث رسول الله صلى الله عليه وسلم فهو على شفا هلكة", "de": "Wer die Worte des Gesandten Allahs ﷺ zurückweist, steht am Rand des Verderbens.", "ru": "Кто отвергает хадис Посланника Аллаха ﷺ, тот стоит на краю гибели.", "b": "siyar", "r": "11/297"},
+  {"p": "hasan", "ar": "كان الرجل يطلب العلم فلا يلبث أن يرى ذلك في تخشعه وزهده ولسانه وبصره", "de": "Wenn einer Wissen suchte, sah man es bald an seiner Demut, seiner Genügsamkeit, seiner Zunge und seinem Blick.", "ru": "Когда человек искал знание, это вскоре было видно по его смирению, умеренности, речи и взгляду.", "b": "siyar", "r": "4/583"},
+  {"p": "ibnqayyim", "ar": "المخلوق إذا خفته استوحشت منه وهربت منه والرب تعالى إذا خفته أنست به وقربت إليه", "de": "Fürchtest du ein Geschöpf, fliehst du vor ihm. Fürchtest du deinen Herrn, kommst du Ihm näher.", "ru": "Боясь творения, ты бежишь от него; боясь Господа, ты приближаешься к Нему.", "b": "fawaid", "r": "1/31"},
+  {"p": "ghazali", "ar": "اجعل الهمة في الروح والهزيمة في النفس والموت في البدن", "de": "Gib dem Geist hohes Streben, besiege dein Ego und denke daran, dass der Körper stirbt.", "ru": "Пусть дух стремится ввысь, пусть эго будет побеждено, а тело помнит о смерти.", "b": "walad", "r": ""},
+  {"p": "shafii", "ar": "ما كابرني أحد على الحق ودافع إلا سقط من عيني ولا قبله إلا هبته", "de": "Wer sich mir gegen die Wahrheit sträubte, sank in meinen Augen; wer sie annahm, vor dem hatte ich Ehrfurcht.", "ru": "Кто упрямо отвергал истину, падал в моих глазах, а кто принимал её, того я глубоко уважал.", "b": "siyar", "r": "10/33"},
+  {"p": "malik", "ar": "ما جالست سفيها قط", "de": "Ich habe mich nie zu einem Törichten gesetzt.", "ru": "Я никогда не сидел в обществе глупца.", "b": "siyar", "r": "8/113"},
+  {"p": "ibnqayyim", "ar": "محبوب اليوم يعقب المكروه غدا ومكروه اليوم يعقب المحبوب غدا", "de": "Was du heute liebst, kann morgen Leid bringen — und was dir heute schwerfällt, morgen Freude.", "ru": "Желанное сегодня может обернуться бедой завтра, а тяжкое сегодня — радостью.", "b": "fawaid", "r": "1/31"},
+  {"p": "shafii", "ar": "وددت أن كل علم أعلمه تعلمه الناس أوجر عليه ولا يحمدوني", "de": "Ich wünschte, die Menschen lernten all mein Wissen, ich bekäme den Lohn dafür und sie lobten mich nicht.", "ru": "Мне хотелось бы, чтобы люди переняли всё моё знание, чтобы мне досталась награда, а не их похвала.", "b": "siyar", "r": "10/55"},
+  {"p": "abuhanifa", "ar": "من طلب الرياسة في غير حينه لم يزل في ذل ما بقي", "de": "Wer vor der Zeit nach Führung strebt, bleibt erniedrigt, solange er lebt.", "ru": "Кто домогается главенства раньше времени, остаётся униженным до конца жизни.", "b": "intiqa", "r": "1/162"},
+  {"p": "nawawi", "ar": "من حصل له العلم ينبغي له أن يسعى في نشره مبتغيا به رضا الله", "de": "Wer Wissen erlangt hat, soll es verbreiten und damit Allahs Wohlgefallen suchen.", "ru": "Кто обрёл знание, пусть распространяет его, стремясь к довольству Аллаха.", "b": "bustan", "r": "1/40"},
+  {"p": "ahmad", "ar": "ما شبهت الشباب إلا بشيء كان في كمي فسقط", "de": "Die Jugend kann ich nur mit etwas vergleichen, das in meinem Ärmel steckte und herausfiel.", "ru": "Молодость я могу сравнить лишь с тем, что лежало у меня в рукаве и выпало.", "b": "siyar", "r": "11/305"},
+  {"p": "hasan", "ar": "ضحك المؤمن غفلة من قلبه", "de": "Das Lachen des Gläubigen ist eine Unachtsamkeit seines Herzens.", "ru": "Смех верующего — это беспечность его сердца.", "b": "siyar", "r": "4/585"},
+  {"p": "ghazali", "ar": "ينبغى لك أن يكون قولك وفعلك موافقا للشرع", "de": "Dein Reden und dein Handeln sollen mit der Offenbarung übereinstimmen.", "ru": "Твои слова и поступки должны соответствовать шариату.", "b": "walad", "r": ""},
+  {"p": "malik", "ar": "الجدال في الدين ينشئ المراء", "de": "Wortgefechte in der Religion erzeugen Streitsucht.", "ru": "Споры о религии порождают препирательства.", "b": "siyar", "r": "8/106"},
+  {"p": "ibnqayyim", "ar": "كيف يكون عاقلا من باع الجنة بما فيها بشهوة ساعة", "de": "Wie kann vernünftig sein, wer das Paradies für die Begierde einer Stunde verkauft?", "ru": "Разумен ли тот, кто продал Рай за минутную прихоть?", "b": "fawaid", "r": "1/31"},
+  {"p": "shafii", "ar": "ليس إلى السلامة من الناس سبيل فانظر الذي فيه صلاحك فالزمه", "de": "Dem Gerede der Menschen entkommt man nie. Sieh, was gut für dich ist, und bleib dabei.", "ru": "От людей не уберечься. Смотри, что тебе во благо, и держись этого.", "b": "siyar", "r": "10/41"}
+];
+// Every Arabic sentence above was matched against the named book.
+const SCHOLARS={
+  shafii:{de:'Imam Ash-Shafii',ar:'الإمام الشافعي',ru:'Имам аш-Шафии'},
+  abuhanifa:{de:'Imam Abu Hanifa',ar:'الإمام أبو حنيفة',ru:'Имам Абу Ханифа'},
+  malik:{de:'Imam Malik',ar:'الإمام مالك',ru:'Имам Малик'},
+  ahmad:{de:'Imam Ahmad ibn Hanbal',ar:'الإمام أحمد بن حنبل',ru:'Имам Ахмад ибн Ханбаль'},
+  hasan:{de:'Imam Hassan al-Basri',ar:'الإمام الحسن البصري',ru:'Имам аль-Хасан аль-Басри'},
+  ibnqayyim:{de:'Imam Ibn al-Qayyim',ar:'الإمام ابن القيم',ru:'Имам Ибн аль-Кайим'},
+  ghazali:{de:'Imam Al-Ghazali',ar:'الإمام الغزالي',ru:'Имам аль-Газали'},
+  nawawi:{de:'Imam An-Nawawi',ar:'الإمام النووي',ru:'Имам ан-Навави'}
+};
+const BOOKS={
+  siyar:{de:'adh-Dhahabi, Siyar',ar:'سير أعلام النبلاء',ru:'аз-Захаби, «Сияр»'},
+  jami:{de:'Ibn Abd al-Barr, Jami Bayan al-Ilm',ar:'جامع بيان العلم',ru:'Ибн Абд аль-Барр, «Джами»'},
+  fawaid:{de:'al-Fawaid',ar:'الفوائد',ru:'«аль-Фаваид»'},
+  walad:{de:'Ayyuha al-Walad',ar:'أيها الولد',ru:'«Айюха аль-Валяд»'},
+  bustan:{de:'Bustan al-Arifin',ar:'بستان العارفين',ru:'«Бустан аль-Арифин»'},
+  tibyan:{de:'at-Tibyan',ar:'التبيان',ru:'«ат-Тибьян»'},
+  intiqa:{de:'Ibn Abd al-Barr, al-Intiqa',ar:'الانتقاء',ru:'Ибн Абд аль-Барр, «аль-Интика»'}
+};
+function quoteSource(q){
+  const book=BOOKS[q.b][currentLang], r=q.r;
+  if(!r) return book;
+  const [v,pg]=r.split('/');
+  if(q.b==='jami') return book+', '+({de:'Nr. ',ar:'رقم ',ru:'№ '})[currentLang]+r;
+  if(q.b==='siyar') return book+', '+({de:'Bd. '+v+', S. '+pg,ar:'ج'+v+' ص'+pg,ru:'т. '+v+', с. '+pg})[currentLang];
+  return book+', '+({de:'S. ',ar:'ص',ru:'с. '})[currentLang]+pg;
+}
+function quoteSlot(){return Math.floor(Date.now()/1800000);}
+let shownSlot=quoteSlot();
+let prayerTimes = {};
+const DEFAULT_COORDS = [51.53, 9.94];
+const ZONES = {
+  'Europe/Vienna':['Wien',48.21,16.37],'Europe/Berlin':['Berlin',52.52,13.41],'Europe/Zurich':['Zürich',47.38,8.54],
+  'Europe/Amsterdam':['Amsterdam',52.37,4.90],'Europe/Brussels':['Brüssel',50.85,4.35],'Europe/Paris':['Paris',48.86,2.35],
+  'Europe/London':['London',51.51,-0.13],'Europe/Rome':['Rom',41.90,12.50],'Europe/Madrid':['Madrid',40.42,-3.70],
+  'Europe/Warsaw':['Warschau',52.23,21.01],'Europe/Prague':['Prag',50.08,14.44],'Europe/Budapest':['Budapest',47.50,19.04],
+  'Europe/Stockholm':['Stockholm',59.33,18.07],'Europe/Copenhagen':['Kopenhagen',55.68,12.57],'Europe/Istanbul':['Istanbul',41.01,28.98],
+  'Europe/Moscow':['Moskau',55.76,37.62],'Europe/Kyiv':['Kyjiw',50.45,30.52],'Europe/Kiev':['Kyjiw',50.45,30.52],
+  'Asia/Dubai':['Dubai',25.20,55.27],'Asia/Riyadh':['Riad',24.71,46.68],'Africa/Cairo':['Kairo',30.04,31.24],
+  'Asia/Tashkent':['Taschkent',41.30,69.24],'Asia/Almaty':['Almaty',43.24,76.95]
+};
+const PLACE_KEY = 'tagesplan_place';
+let placeBusy = false;
+function storedCoords() {
+  try { const c=JSON.parse(localStorage.getItem('tagesplan_coords')); if(Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)) return c; } catch {}
+  return null;
+}
+function zoneInfo() {
+  try { return ZONES[Intl.DateTimeFormat().resolvedOptions().timeZone]||null; } catch { return null; }
+}
+function getCoords() {
+  const c=storedCoords(); if(c) return c;
+  const z=zoneInfo(); return z?[z[1],z[2]]:DEFAULT_COORDS;
+}
+function placeCache() { try { return JSON.parse(localStorage.getItem(PLACE_KEY))||{}; } catch { return {}; } }
+function placeKey(c) { return c[0].toFixed(2)+','+c[1].toFixed(2)+'|'+currentLang; }
+function placeLabel() {
+  const c=storedCoords();
+  if(c) return placeCache()[placeKey(c)]||t('here');
+  const z=zoneInfo(); return z?z[0]+' '+t('approx'):t('unknown');
+}
+// The place name comes from OpenStreetMap; only the position rounded to about one kilometre is sent.
+async function lookupPlace() {
+  const c=storedCoords(); if(!c||placeBusy) return;
+  const key=placeKey(c), cache=placeCache();
+  if(cache[key]) return;
+  placeBusy=true;
+  try {
+    const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat='+c[0].toFixed(2)+'&lon='+c[1].toFixed(2)+'&accept-language='+currentLang);
+    const a=(await r.json()).address||{};
+    const name=a.city||a.town||a.village||a.municipality||a.county||a.state;
+    if(name) {
+      const keys=Object.keys(cache); if(keys.length>12) delete cache[keys[0]];
+      cache[key]=name; localStorage.setItem(PLACE_KEY,JSON.stringify(cache));
+    }
+  } catch {}
+  placeBusy=false;
+  if($('times-city')) $('times-city').textContent=placeLabel();
+}
+function tryGeo(onDone) {
+  if (!navigator.geolocation) { if(onDone) onDone('unsupported'); return; }
+  navigator.geolocation.getCurrentPosition(p => {
+    localStorage.setItem('tagesplan_coords',JSON.stringify([p.coords.latitude,p.coords.longitude]));
+    calcPrayerTimes(); lookupPlace();
+    if(onDone) onDone('ok');
+  }, e => { if(onDone) onDone(e&&e.code===1?'denied':'failed'); }, {timeout:20000,maximumAge:600000});
+}
+function autoGeo() { tryGeo(); lookupPlace(); }
+function calcPrayerTimes() {
+  const co = getCoords();
+  const lat = co[0], lng = co[1], now = new Date();
+  const doy = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+  const G = (2*Math.PI/365)*(doy-1);
+  const dec = 0.006918-0.399912*Math.cos(G)+0.070257*Math.sin(G)-0.006758*Math.cos(2*G)+0.000907*Math.sin(2*G)-0.002697*Math.cos(3*G)+0.00148*Math.sin(3*G);
+  const eqt = 229.18*(0.000075+0.001868*Math.cos(G)-0.032077*Math.sin(G)-0.014615*Math.cos(2*G)-0.04089*Math.sin(2*G));
+  const tz = -now.getTimezoneOffset()/60, lr = lat*Math.PI/180;
+  const T = 720-4*lng-eqt+tz*60;
+  const ha = a => { const v=(-Math.sin(a*Math.PI/180)-Math.sin(lr)*Math.sin(dec))/(Math.cos(lr)*Math.cos(dec)); return Math.abs(v)>1?NaN:Math.acos(v)*180/Math.PI; };
+  const asrAlt = Math.atan(1/(1+Math.tan(Math.abs(lr-dec))));
+  const asrCos = (Math.sin(asrAlt)-Math.sin(lr)*Math.sin(dec))/(Math.cos(lr)*Math.cos(dec));
+  const asrH = Math.abs(asrCos)>1?NaN:Math.acos(asrCos)*180/Math.PI;
+  const fmt = m => { if(isNaN(m))return'--:--'; let h=Math.floor(m/60)%24,mm=Math.round(m%60); if(mm>=60){h=(h+1)%24;mm=0;} return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0'); };
+  prayerTimes = { Fajr:fmt(T-4*ha(18)), Dhuhr:fmt(T+1), Asr:fmt(T+4*asrH), Maghrib:fmt(T+4*ha(0.833)), Isha:fmt(T+4*ha(17)) };
+  render();
+}
+function nextPrayerName() {
+  if (!prayerTimes.Fajr) return null;
+  const now = nowHHMM();
+  for (const n of ['Fajr','Dhuhr','Asr','Maghrib','Isha']) if (prayerTimes[n]&&prayerTimes[n]>now) return n;
+  return null;
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function todayKey() { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function isMonday() { return new Date().getDay() === 1; }
+// Weeks run Monday to Sunday, also across New Year.
+function mondayOf(ds) {
+  const d = new Date(ds+'T00:00:00');
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  return d.toDateString();
+}
+
+function hijriParts() {
+  const d=new Date(),jd=Math.floor(d.getTime()/86400000+2440587.5);
+  const l=jd-1948440+10632,n=Math.floor((l-1)/10631),l2=l-10631*n+354;
+  const j=Math.floor((10985-l2)/5316)*Math.floor((50*l2)/17719)+Math.floor(l2/5670)*Math.floor((43*l2)/15238);
+  const l3=l2-Math.floor((30-j)/15)*Math.floor((17719*j)/50)-Math.floor(j/16)*Math.floor((15238*j)/43)+29;
+  const m=Math.floor((24*l3)/709),dy=l3-Math.floor((709*m)/24),y=30*n+j-30;
+  const mn=['Muharram','Safar','Rabi al-Awwal','Rabi ath-Thani','Jumada al-Ula','Jumada ath-Thaniya','Rajab','Shaban','Ramadan','Shawwal','Dhul-Qada','Dhul-Hijja'];
+  return {day:dy,month:mn[m-1],monthNum:m,year:y};
+}
+function hijriMonthInfo(m) {
+  const info={1:'Monat der Trauer und Besinnung',2:'',3:'Geburtsmonat des Propheten ﷺ',4:'',5:'',6:'',7:'Heiliger Monat',8:'Vorbereitung auf Ramadan',9:'Monat des Fastens',10:'Monat des Festes',11:'',12:'Monat der Pilgerfahrt'};
+  return info[m]||'';
+}
+function nowHHMM() { const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+
+function seedRecurring(tasks) {
+  for (let i = tasks.length - 1; i >= 0; i--) { if (tasks[i].text === 'Istighfar') tasks.splice(i, 1); }
+  RECURRING.forEach(r => {
+    const ex = tasks.find(t => t.text === r.text && t.recurring);
+    if (!ex) {
+      const t = { id: uid(), text: r.text, done: false, recurring: true, group: r.group };
+      if (r.target) { t.counter = 0; t.target = r.target; }
+      tasks.push(t);
+    } else if (!ex.group) { ex.group = r.group; }
+  });
+  ADHKAR_ITEMS.forEach(r => {
+    const ex = tasks.find(t => t.text === r.text && t.recurring);
+    if (!ex) {
+      tasks.push({ id: uid(), text: r.text, done: false, recurring: true, counter: 0, target: r.target, group: 'adhkar' });
+    } else if (!ex.group) { ex.group = 'adhkar'; }
+  });
+  SABAH_ADHKAR.forEach(r => {
+    if(!tasks.find(t=>t.text===r.text&&t.group==='sabah'))
+      tasks.push({id:uid(),text:r.text,done:false,recurring:true,counter:0,target:r.target,group:'sabah'});
+  });
+  SABAH_ADHKAR.forEach(r => {
+    if(!tasks.find(t=>t.text===r.text&&t.group==='masa'))
+      tasks.push({id:uid(),text:r.text,done:false,recurring:true,counter:0,target:r.target,group:'masa'});
+  });
+  tasks=tasks.filter(t=>t.text!=='Sayyid al-Istighfar');
+  tasks=tasks.filter(t=>!(t.text==='SubhanAllahi wa bihamdihi'&&(t.group==='sabah'||t.group==='masa')));
+  tasks=tasks.filter(t=>!(t.text==='La ilaha illallah wahdahu la sharika lah'&&(t.group==='sabah'||t.group==='masa')));
+  return tasks;
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) { const d = { date: todayKey(), tasks: [] }; seedRecurring(d.tasks); persist(d); return d; }
+    const data = JSON.parse(raw);
+    if (data.date === todayKey()) { seedRecurring(data.tasks); persist(data); return data; }
+    const sameWeek = mondayOf(data.date)===mondayOf(todayKey());
+    if (sameWeek) {
+      data.date = todayKey();
+      // prayers and adhkar start fresh every day; own tasks stay
+      data.tasks.forEach(t => { if(t.recurring){ t.done=false; if(t.target) t.counter=0; } });
+      seedRecurring(data.tasks);
+      persist(data);
+      return data;
+    }
+    const carried = (data.tasks||[]).filter(t => !t.done && !t.recurring).map(t => { delete t.reminder; delete t.reminded; return t; });
+    const c = { date: todayKey(), tasks: carried };
+    seedRecurring(c.tasks);
+    persist(c);
+    return c;
+  } catch { const d={date:todayKey(),tasks:[]}; seedRecurring(d.tasks); persist(d); return d; }
+}
+function persist(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} }
+function save(d) { d.mod = Date.now(); persist(d); queuePush(); }
+
+function updateProgress(tasks) {
+  const total = tasks.length, done = tasks.filter(t => t.done).length;
+  if (total===0) { progressWrap.style.opacity='0.3'; ring.style.strokeDashoffset=circumference; progressText.textContent='0%'; return; }
+  progressWrap.style.opacity = '1';
+  ring.style.strokeDashoffset = circumference - (done/total)*circumference;
+  progressText.textContent = Math.round((done/total)*100)+'%';
+}
+
+const bellSvg = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+const repeatSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+
+// Redraw only while a quote is on screen, so lists keep their scroll position.
+function refreshQuote(){if(listEl.querySelector('.empty-quote')&&quoteSlot()!==shownSlot)render();}
+
+function render() {
+  shownSlot=quoteSlot();
+  const data = load();
+  const now2=new Date();
+  const dl=new Intl.DateTimeFormat(LOCALES[currentLang],{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now2);
+  $('hijri-line').textContent=dl.charAt(0).toUpperCase()+dl.slice(1);
+  updateProgress(data.tasks.filter(t=>t.group!=='sabah'&&t.group!=='masa'));
+  let tasks = data.tasks;
+  if (filter==='open') tasks = tasks.filter(t => !t.done);
+  if (filter==='done') tasks = tasks.filter(t => t.done);
+  clearBtn.classList.toggle('hidden', !data.tasks.some(t=>t.done&&!t.recurring) || filter!=='done');
+  listEl.innerHTML = '';
+  let own = tasks.filter(t => !t.recurring);
+  if(selectedCat) own = own.filter(t => t.category===selectedCat);
+  if (own.length === 0) {
+    const allDone = data.tasks.length>0 && data.tasks.every(t=>t.done);
+    if (filter==='open' && allDone) {
+      listEl.innerHTML = '<div class="empty"><div class="empty-title">'+t('allDone')+'</div></div>';
+    } else if (filter==='done') {
+      listEl.innerHTML = '<div class="empty"><div class="empty-title">'+t('emptyDone')+'</div></div>';
+    } else {
+      const q = IMAM_QUOTES[shownSlot % IMAM_QUOTES.length];
+      const qm=currentLang==='de'?['„','“']:['«','»'];
+      listEl.innerHTML = '<div class="empty"><div class="empty-quote" dir="auto">'+qm[0]+q[currentLang]+qm[1]+'</div><div class="empty-imam">— '+SCHOLARS[q.p][currentLang]+'</div><div class="empty-src">'+quoteSource(q)+'</div></div>';
+    }
+  } else {
+    own.forEach(t => listEl.appendChild(makeTask(t)));
+  }
+  const pl=$('prayer-list'), al=$('adhkar-list');
+  if(pl){const np=nextPrayerName(),pr=data.tasks.filter(t=>t.recurring&&t.group==='prayer');pl.innerHTML='';const g=document.createElement('div');g.className='rec-group';pr.forEach(t=>g.appendChild(makeRec(t,np)));pl.appendChild(g);}
+  if(al){const ad=data.tasks.filter(t=>t.recurring&&t.group==='adhkar');al.innerHTML='';const g=document.createElement('div');g.className='rec-group';ad.forEach(t=>g.appendChild(makeRec(t)));al.appendChild(g);}
+  if($('routine-panel').classList.contains('open')){const h=new Date().getHours(),grp=h<15?'sabah':'masa';const rt=$('routine-title');if(rt)rt.textContent=t(h<15?'morgenTitle':'abendTitle');const rl=$('routine-list');if(rl){const ri=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const rg=document.createElement('div');rg.className='rec-group';ri.forEach(t=>rg.appendChild(makeRec(t)));rl.appendChild(rg);}}
+}
+
+function addLabel(text) {
+  if (!text) return;
+  const l = document.createElement('div'); l.className='section-label'; l.textContent=text; listEl.appendChild(l);
+}
+
+function makeRec(task, np) {
+  const row = document.createElement('div');
+  const isNext = np && task.text === np;
+  row.className = 'rec' + (task.done ? ' done' : '') + (isNext ? ' next-prayer' : '');
+  const cb = document.createElement('div');
+  cb.className = 'checkbox';
+  cb.addEventListener('click', () => toggle(task.id));
+  const txt = document.createElement('div');
+  txt.className = 'rec-text';
+  txt.textContent = nm(task.text);
+  row.appendChild(cb);
+  row.appendChild(txt);
+  const pt = prayerTimes[task.text];
+  if (pt && !task.target) {
+    const te = document.createElement('span'); te.className = 'prayer-time'; te.textContent = pt.split(' ')[0];
+    row.appendChild(te);
+  }
+  if (task.target && !task.done) {
+    const step = 1;
+    const cnt = document.createElement('span');
+    cnt.className = 'rec-count';
+    cnt.textContent = task.counter + ' / ' + task.target;
+    const minus = document.createElement('button');
+    minus.className = 'counter-btn minus'; minus.textContent = '−';
+    minus.addEventListener('click', () => incCounter(task.id, -step));
+    const plus = document.createElement('button');
+    plus.className = 'counter-btn plus'; plus.textContent = '+' + (step === 1 ? '1' : '');
+    plus.addEventListener('click', () => incCounter(task.id, step));
+    row.appendChild(cnt); row.appendChild(minus); row.appendChild(plus);
+  }
+  return row;
+}
+
+function makeTask(task) {
+  const wrap = document.createElement('div');
+  wrap.className = 'task'+(task.done?' done':'');
+
+  const bg = document.createElement('div');
+  bg.className = 'task-delete-bg';
+  bg.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
+
+  const inner = document.createElement('div');
+  inner.className = 'task-inner';
+
+  const cb = document.createElement('div');
+  cb.className = 'checkbox';
+  cb.addEventListener('click', e => { e.stopPropagation(); toggle(task.id); });
+
+  const content = document.createElement('div');
+  content.className = 'task-content';
+
+  const txt = document.createElement('div');
+  txt.className = 'task-text';
+  txt.textContent = task.text;
+  content.appendChild(txt);
+
+  if (task.category && CAT_COLORS[task.category]) {
+    const cl=CAT_LABELS_FN();
+    const ct = document.createElement('div');
+    ct.className = 'cat-tag';
+    ct.style.color = CAT_COLORS[task.category];
+    ct.innerHTML = '<span class="cdot" style="background:'+CAT_COLORS[task.category]+'"></span>'+(cl[task.category]||task.category);
+    content.appendChild(ct);
+  }
+
+  if (task.recurring && !task.target) {
+    const sub = document.createElement('div');
+    sub.className = 'task-sub recurring-tag';
+    sub.innerHTML = repeatSvg + ' <span>'+t('daily')+'</span>';
+    content.appendChild(sub);
+  }
+
+  if (task.target && !task.done) {
+    const sub = document.createElement('div');
+    sub.className = 'task-sub recurring-tag';
+    sub.innerHTML = repeatSvg + ' <span>' + task.counter + ' / ' + task.target + '</span>';
+    content.appendChild(sub);
+  }
+
+  if (task.reminder && !task.done) {
+    const info = document.createElement('div');
+    info.className = 'task-reminder-info'+(task.reminded?' fired':'');
+    info.innerHTML = bellSvg+'<span>'+t(task.reminded?'remindedAt':'timeAt').replace('{t}',task.reminder)+'</span>';
+    content.appendChild(info);
+  }
+
+  inner.appendChild(cb);
+  inner.appendChild(content);
+
+  if (task.target && !task.done) {
+    const cw = document.createElement('div');
+    cw.className = 'counter-wrap';
+    const minus = document.createElement('button');
+    minus.className = 'counter-btn minus'; minus.textContent = '−';
+    minus.addEventListener('click', e => { e.stopPropagation(); incCounter(task.id, -10); });
+    const plus = document.createElement('button');
+    plus.className = 'counter-btn plus'; plus.textContent = '+';
+    plus.addEventListener('click', e => { e.stopPropagation(); incCounter(task.id, 10); });
+    cw.appendChild(minus);
+    cw.appendChild(plus);
+    inner.appendChild(cw);
+  } else if (!task.done) {
+    const remBtn = document.createElement('button');
+    remBtn.className = 'reminder-btn'+(task.reminder?' has-reminder':'');
+    remBtn.innerHTML = bellSvg;
+    remBtn.addEventListener('click', e => { e.stopPropagation(); openReminder(task.id); });
+    inner.appendChild(remBtn);
+  }
+
+  wrap.appendChild(bg);
+  wrap.appendChild(inner);
+
+  if (!task.recurring) {
+    let startX=0, currentX=0, swiping=false;
+    inner.addEventListener('touchstart', e => { startX=e.touches[0].clientX; currentX=0; swiping=true; inner.style.transition='none'; }, {passive:true});
+    inner.addEventListener('touchmove', e => { if(!swiping) return; currentX=e.touches[0].clientX-startX; if(currentX>0) currentX=0; if(currentX<-120) currentX=-120; inner.style.transform='translateX('+currentX+'px)'; }, {passive:true});
+    inner.addEventListener('touchend', () => { swiping=false; inner.style.transition='transform 0.2s ease'; if(currentX<-80){wrap.classList.add('removing');setTimeout(()=>remove(task.id),300);}else{inner.style.transform='translateX(0)';} });
+  }
+
+  return wrap;
+}
+
+function incCounter(id, amount) {
+  const data = load();
+  const t = data.tasks.find(x => x.id===id);
+  if (!t || !t.target) return;
+  t.counter = Math.max(0, (t.counter||0) + amount);
+  if (t.counter >= t.target) { t.counter = t.target; t.done = true; }
+  save(data);
+  render();
+}
+
+function openReminder(id) {
+  editingTaskId = id;
+  const data = load(); const task = data.tasks.find(t=>t.id===id);
+  if(!task) return;
+  $('modal-task-name').textContent = task.text;
+  $('reminder-time').value = task.reminder || roundedNextHour();
+  $('modal-remove').style.display = task.reminder?'block':'none';
+  openPanel(modal);
+}
+function roundedNextHour() { const d=new Date(); d.setMinutes(d.getMinutes()+30); d.setMinutes(0); return String(d.getHours()).padStart(2,'0')+':00'; }
+function openPanel(el){ el.classList.remove('closing'); el.classList.add('open'); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('visible'))); }
+function closePanel(el,cb){ el.classList.add('closing'); el.classList.remove('visible'); setTimeout(()=>{ el.classList.remove('open','closing'); if(cb)cb(); },350); }
+function closeModal() { closePanel(modal,()=>{editingTaskId=null;}); }
+
+$('modal-cancel').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if(e.target===modal) closeModal(); });
+$('modal-save').addEventListener('click', () => {
+  if(!editingTaskId) return; const time=$('reminder-time').value; if(!time) return;
+  const data=load(); const task=data.tasks.find(t=>t.id===editingTaskId);
+  if(task){task.reminder=time;task.reminded=false;save(data);}
+  closeModal(); requestNotifPermission(); render();
+});
+$('modal-remove').addEventListener('click', () => {
+  if(!editingTaskId) return; const data=load(); const task=data.tasks.find(t=>t.id===editingTaskId);
+  if(task){delete task.reminder;delete task.reminded;save(data);} closeModal(); render();
+});
+
+function requestNotifPermission() {
+  if(typeof Notification==='undefined') return;
+  if(Notification.permission==='default') Notification.requestPermission();
+}
+requestNotifPermission();
+function showToast(text) { $('toast-body').textContent=text; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),8000); }
+$('toast-close').addEventListener('click',()=>toast.classList.remove('show'));
+
+function fireNotification(task) {
+  showToast(task.text);
+  if(typeof Notification!=='undefined'&&Notification.permission==='granted') try{new Notification(t('notifTitle'),{body:task.text,icon:'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27108%27 fill=%27%230f0f0e%27/%3E%3Cline x1=%27256%27 y1=%27110%27 x2=%27256%27 y2=%27400%27 stroke=%27%234ade80%27 stroke-width=%2730%27 stroke-linecap=%27round%27/%3E%3C/svg%3E',tag:'tagesplan-'+task.id});}catch{}
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch{}
+}
+function checkReminders() {
+  const data=load(),now=nowHHMM(); let changed=false;
+  data.tasks.forEach(t=>{if(t.reminder&&!t.done&&!t.reminded&&t.reminder<=now){fireNotification(t);t.reminded=true;changed=true;}});
+  if(changed){persist(data);render();}
+}
+
+function addTask(text) {
+  text=text.trim(); if(!text) return;
+  const t={id:uid(),text,done:false};
+  if(selectedCat) t.category=selectedCat;
+  const data=load(); data.tasks.push(t);
+  save(data); if(filter==='done') filter='open'; setActiveTab(); render();
+}
+function toggle(id) { const data=load(); const t=data.tasks.find(x=>x.id===id); if(t){t.done=!t.done; if(!t.done&&t.target) t.counter=0;} save(data); render(); }
+function remove(id) { const data=load(); data.tasks=data.tasks.filter(x=>x.id!==id); save(data); render(); }
+function clearDone() { const data=load(); data.tasks=data.tasks.filter(x=>!x.done||x.recurring); save(data); render(); }
+
+function setActiveTab() { document.querySelectorAll('.bar-btn:not(.danger)').forEach(b=>b.classList.remove('active')); $('tab-'+filter).classList.add('active'); }
+
+$('add-btn').addEventListener('click',()=>{addTask(input.value);input.value='';input.focus();});
+input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTask(input.value);input.value='';}});
+$('tab-open').addEventListener('click',()=>{filter='open';setActiveTab();listEl.innerHTML='';render();});
+$('tab-done').addEventListener('click',()=>{filter='done';setActiveTab();listEl.innerHTML='';render();});
+document.querySelectorAll('.cat-btn').forEach(b=>{b.addEventListener('click',()=>{selectedCat=b.dataset.cat;document.querySelectorAll('.cat-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');render();});});
+clearBtn.addEventListener('click',clearDone);
+
+function applyLang(){
+  const l=currentLang;
+  document.querySelector('h1').textContent=t('title');
+  input.placeholder=t('placeholder');
+  $('tab-open').textContent=t('open');
+  $('tab-done').innerHTML='&#10003;';
+  clearBtn.textContent=t('clear');
+  document.querySelector('#modal .modal-title').textContent=t('reminder');
+  $('modal-cancel').textContent=t('cancel');
+  $('modal-remove').textContent=t('remove');
+  $('modal-save').textContent=t('save');
+  $('prayer-close').textContent=t('close');
+  $('adhkar-close').textContent=t('close');
+  $('times-close').textContent=t('close');
+  $('routine-close').textContent=t('close');
+  document.querySelectorAll('.cat-btn').forEach(b=>{
+    const c=b.dataset.cat;
+    const sp=b.querySelector('.cdot');
+    b.textContent='';
+    if(sp)b.appendChild(sp);
+    b.appendChild(document.createTextNode(c?t('cat_'+c):t('cat_alle')));
+  });
+  document.querySelector('.toast-title').textContent=t('reminder');
+  document.querySelector('#prayer-panel .modal-title').textContent=t('abendTitle');
+  document.querySelector('#adhkar-panel .modal-title').textContent=t('adhkar');
+  document.querySelector('#times-panel .modal-title').textContent=t('gebetszeiten');
+  const sp=document.querySelector('.splash-sub'); if(sp) sp.textContent=t('splash');
+  $('nav-routine').title=t('adhkar'); $('nav-prayer').title=t('abend'); $('nav-times').title=t('gebetszeiten');
+  $('settings-title').textContent=t('settings');
+  $('settings-lang-label').textContent=t('language');
+  $('settings-close').textContent=t('close');
+  $('lang-toggle').textContent=l.toUpperCase();
+  document.querySelectorAll('.set-lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===l));
+  document.title=t('title');
+  document.documentElement.lang=l;
+  document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  if(typeof lookupPlace==='function') lookupPlace();
+}
+applyLang();
+$('lang-toggle').addEventListener('click',()=>openPanel($('settings-panel')));
+$('settings-close').addEventListener('click',()=>closePanel($('settings-panel')));
+$('settings-panel').addEventListener('click',e=>{if(e.target===$('settings-panel'))closePanel($('settings-panel'));});
+document.querySelectorAll('.set-lang-btn').forEach(b=>b.addEventListener('click',()=>{
+  currentLang=b.dataset.lang;
+  localStorage.setItem(LANG_KEY,currentLang);
+  applyLang();
+  render();
+}));
+
+
+render();
+calcPrayerTimes();
+autoGeo();
+$('nav-prayer').addEventListener('click', () => {
+  render();
+  const rl=$('prayer-routine-list');
+  if(rl){const data=load(),items=data.tasks.filter(t=>t.recurring&&t.group==='masa');rl.innerHTML='';const rg=document.createElement('div');rg.className='rec-group';items.forEach(t=>rg.appendChild(makeRec(t)));rl.appendChild(rg);}
+  openPanel($('prayer-panel'));
+});
+function fillTimes() {
+  $('times-city').textContent=placeLabel();
+  const np=nextPrayerName(), tl=$('times-list'), data=load();
+  tl.innerHTML='';
+  const g=document.createElement('div'); g.className='rec-group';
+  ['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach(n=>{
+    const task=data.tasks.find(x=>x.recurring&&x.group==='prayer'&&x.text===n);
+    const r=document.createElement('div');
+    r.className='times-row'+(np===n?' next':'')+(task&&task.done?' done':'');
+    const cb=document.createElement('div');
+    cb.className='checkbox'; cb.setAttribute('role','checkbox'); cb.setAttribute('aria-checked',task&&task.done?'true':'false'); cb.setAttribute('aria-label',nm(n));
+    const name=document.createElement('span'); name.className='times-name'; name.textContent=nm(n);
+    const val=document.createElement('span'); val.className='times-val'; val.textContent=prayerTimes[n]||'--:--';
+    r.append(cb,name,val);
+    r.addEventListener('click',()=>{ if(task){ toggle(task.id); fillTimes(); } });
+    g.appendChild(r);
+  });
+  tl.appendChild(g);
+  const hint=$('loc-hint'); hint.hidden=!!storedCoords(); hint.textContent=t('locHint');
+}
+$('nav-times').addEventListener('click', () => { fillTimes(); openPanel($('times-panel')); });
+$('loc-hint').addEventListener('click', () => tryGeo(res => { if(res==='ok') fillTimes(); else $('loc-hint').textContent=t('locDenied'); }));
+$('times-close').addEventListener('click', () => closePanel($('times-panel')));
+$('times-panel').addEventListener('click', e => { if(e.target===$('times-panel')) closePanel($('times-panel')); });
+$('prayer-close').addEventListener('click', () => closePanel($('prayer-panel')));
+$('adhkar-close').addEventListener('click', () => closePanel($('adhkar-panel')));
+$('prayer-panel').addEventListener('click', e => { if(e.target===$('prayer-panel')) closePanel($('prayer-panel')); });
+$('adhkar-panel').addEventListener('click', e => { if(e.target===$('adhkar-panel')) closePanel($('adhkar-panel')); });
+$('nav-routine').addEventListener('click', () => { const h=new Date().getHours();$('routine-title').textContent=t(h<15?'morgenTitle':'abendTitle');const data=load(),grp=h<15?'sabah':'masa',rl=$('routine-list'),items=data.tasks.filter(t=>t.recurring&&t.group===grp);rl.innerHTML='';const g=document.createElement('div');g.className='rec-group';items.forEach(t=>g.appendChild(makeRec(t)));rl.appendChild(g);openPanel($('routine-panel')); });
+$('routine-close').addEventListener('click', () => closePanel($('routine-panel')));
+$('routine-panel').addEventListener('click', e => { if(e.target===$('routine-panel')) closePanel($('routine-panel')); });
+document.querySelectorAll('.modal-overlay').forEach(el=>{el.classList.remove('open','visible','closing');});
+setInterval(checkReminders,30000);
+setInterval(refreshQuote,60000);
+let shownDay=todayKey();
+function refreshDay(){if(todayKey()!==shownDay){shownDay=todayKey();calcPrayerTimes();render();}}
+setInterval(refreshDay,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDay();refreshQuote();pullAndMerge();}else if(syncTimer){pushNow();}});
+checkReminders();
+
+const SYNC_KEY = 'tagesplan_sync';
+let syncTimer = null, syncBusy = false;
+function cleanDoc(o) {
+  if (!o || !Array.isArray(o.tasks)) return null;
+  const tasks = [];
+  for (const x of o.tasks) {
+    if (!x || typeof x.id !== 'string' || typeof x.text !== 'string') continue;
+    const c = { id: x.id.slice(0, 40), text: x.text.slice(0, 500), done: !!x.done };
+    if (x.recurring) c.recurring = true;
+    if (['prayer', 'adhkar', 'sabah', 'masa'].includes(x.group)) c.group = x.group;
+    if (['arbeit', 'privat', 'deen'].includes(x.category)) c.category = x.category;
+    if (Number.isFinite(x.target)) { c.target = x.target; c.counter = Number.isFinite(x.counter) ? x.counter : 0; }
+    if (typeof x.reminder === 'string' && /^\d\d:\d\d$/.test(x.reminder)) { c.reminder = x.reminder; c.reminded = !!x.reminded; }
+    tasks.push(c);
+  }
+  return { date: /^\d{4}-\d\d-\d\d$/.test(o.date) ? o.date : todayKey(), mod: Number.isFinite(o.mod) ? o.mod : 0, tasks };
+}
+async function api(path, opts) {
+  const r = await fetch(path, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opts));
+  if (r.status === 401) { location.reload(); throw new Error('auth'); }
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+function queuePush() { clearTimeout(syncTimer); syncTimer = setTimeout(pushNow, 3000); }
+async function pushNow() {
+  clearTimeout(syncTimer); syncTimer = null;
+  if (syncBusy) { queuePush(); return; }
+  syncBusy = true;
+  try {
+    await api('/api/data', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: load() }), keepalive: true });
+  } catch (e) { if (e.message !== 'auth') syncTimer = setTimeout(pushNow, 30000); }
+  syncBusy = false;
+}
+async function pullAndMerge() {
+  let res;
+  try { res = await api('/api/data'); } catch (e) { return; }
+  const server = cleanDoc(res.data);
+  let local = null; try { local = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  let st = {}; try { st = JSON.parse(localStorage.getItem(SYNC_KEY) || '{}'); } catch (e) {}
+  const markSynced = () => localStorage.setItem(SYNC_KEY, JSON.stringify({ synced: true }));
+  if (!server) {
+    if (local && Array.isArray(local.tasks)) { local.mod = Date.now(); persist(local); queuePush(); }
+    markSynced(); return;
+  }
+  if (!st.synced) {
+    // first contact of this device: keep the account's tasks and add this device's own tasks
+    if (local && Array.isArray(local.tasks)) {
+      const ids = new Set(server.tasks.map(x => x.id));
+      local.tasks.forEach(x => { if (x && !x.recurring && !ids.has(x.id)) { const c = cleanDoc({ tasks: [x] }); if (c && c.tasks[0]) server.tasks.push(c.tasks[0]); } });
+    }
+    server.mod = Date.now(); persist(server); markSynced(); queuePush(); render(); return;
+  }
+  const localMod = local && Number.isFinite(local.mod) ? local.mod : 0;
+  if (server.mod > localMod) { persist(server); render(); }
+  else if (localMod > server.mod) queuePush();
+}
+setTimeout(pullAndMerge, 400);
+setInterval(() => { if (!document.hidden) pullAndMerge(); }, 120000);
+
+(function autoUpdate(){
+  const APP_VERSION = '20261211v19';
+  const VER_KEY = 'tagesplan_version';
+  const stored = localStorage.getItem(VER_KEY);
+  localStorage.setItem(VER_KEY, APP_VERSION);
+  if(stored && stored !== APP_VERSION){ location.reload(); return; }
+  setTimeout(()=>{
+    fetch(location.href+'?_t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(html=>{
+      const m=html.match(/APP_VERSION\s*=\s*'([^']+)'/);
+      if(m&&m[1]!==APP_VERSION){localStorage.setItem(VER_KEY,m[1]);location.reload();}
+    }).catch(()=>{});
+  },3000);
+})();
+
+</script>
+</body>
+</html>
