@@ -38,6 +38,7 @@ a { color: var(--accent); }
 <main>
   <h1>Verwaltung</h1>
   <p class="sub">Hier gibst du frei, wer die App nutzen darf.</p>
+  <p class="sub" id="summary"></p>
 
   <div id="login" class="box" style="margin-top:18px">
     <div class="sub">Gib deinen Verwaltungsschlüssel ein. Er wird nur auf diesem Gerät gemerkt.</div>
@@ -103,7 +104,8 @@ a { color: var(--accent); }
     name.textContent = r.name || 'Ohne Name';
     var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = String(r.lang || '').toUpperCase();
     name.appendChild(tag);
-    var mail = document.createElement('div'); mail.className = 'mail'; mail.textContent = r.email + ' · ' + ago(r.created);
+    var mail = document.createElement('div'); mail.className = 'mail';
+    mail.textContent = r.email + ' · ' + ago(r.created) + (r.status === 'approved' && r.saved ? ' · zuletzt gespeichert ' + ago(r.saved) : '');
     grow.append(name, mail); row.appendChild(grow); box.appendChild(row);
     var acts = document.createElement('div'); acts.className = 'acts';
     buttons.forEach(function (b) {
@@ -133,6 +135,8 @@ a { color: var(--accent); }
     $('login').hidden = true; $('panel').hidden = false;
     var all = r.json.requests || [];
     var waiting = all.filter(function (x) { return x.status === 'pending'; }).length;
+    var people = {}; all.forEach(function (x) { if (x.status === 'approved') people[x.email] = 1; });
+    $('summary').textContent = Object.keys(people).length + ' Konten freigegeben, ' + waiting + ' warten';
     document.title = (waiting ? '(' + waiting + ') ' : '') + 'Tagesplan Verwaltung';
     var del = { label: 'Löschen', cls: 'bad', run: function (x) { if (confirm('Alle Daten von ' + x.email + ' löschen?')) call('/api/admin/delete', { email: x.email }).then(refresh); } };
     fill('pending', all.filter(function (x) { return x.status === 'pending'; }), [

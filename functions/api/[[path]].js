@@ -43,10 +43,11 @@ async function requestAccess(ctx) {
 
   const id = randomHex(16);
   const poll = randomHex(16);
-  await db
-    .prepare('INSERT INTO requests (id, poll, email, name, lang, ip, status, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(id, await sha256(poll), email, name, lang, ip, 'pending', now)
-    .run();
+  // a new request replaces an older waiting one of the same e-mail, so the list stays clean
+  await db.batch([
+    db.prepare("DELETE FROM requests WHERE email = ? AND status = 'pending'").bind(email),
+    db.prepare('INSERT INTO requests (id, poll, email, name, lang, ip, status, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, await sha256(poll), email, name, lang, ip, 'pending', now),
+  ]);
   notify(ctx, (name || 'Ohne Name') + ' (' + email + ')');
   return json({ poll });
 }
@@ -100,6 +101,16 @@ function where({ request }) {
   return json({ lat, lon, city: String(cf.city || '').slice(0, 80), country: String(cf.country || '').slice(0, 2) });
 }
 
+async function health({ env }) {
+  try {
+    const db = await getDb(env);
+    const row = await db.prepare('SELECT 1 AS ok').first();
+    return json({ ok: !!row && row.ok === 1 });
+  } catch (e) {
+    return json({ ok: false }, 503);
+  }
+}
+
 async function me(ctx) {
   const { request, env } = ctx;
   const s = await sessionStatus(request, env);
@@ -121,9 +132,26 @@ async function admin(ctx, route) {
 
   if (route === 'admin/list' && request.method === 'GET') {
     const rows = await db
-      .prepare('SELECT id, name, email, lang, status, created, decided FROM requests ORDER BY created DESC LIMIT 300')
+      .prepare('SELECT r.id, r.name, r.email, r.lang, r.status, r.created, r.decided, u.updated AS saved FROM requests r LEFT JOIN users u ON u.email = r.email ORDER BY r.created DESC LIMIT 300')
       .all();
     return json({ requests: rows.results || [] });
+  }
+
+  if (route === 'admin/export' && request.method === 'GET') {
+    const users = await db.prepare('SELECT email, data, updated FROM users ORDER BY email LIMIT 5000').all();
+    const reqs = await db.prepare('SELECT id, name, email, lang, status, created, decided FROM requests ORDER BY created LIMIT 20000').all();
+    const parse = text => {
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        return null;
+      }
+    };
+    return json({
+      exported: new Date().toISOString(),
+      users: (users.results || []).map(u => ({ email: u.email, updated: u.updated, data: parse(u.data) })),
+      requests: reqs.results || [],
+    });
   }
 
   if (route === 'admin/decide' && request.method === 'POST') {
@@ -170,6 +198,7 @@ export async function onRequest(ctx) {
     if (route === 'data') return await data(ctx);
     if (route === 'where' && request.method === 'GET') return where(ctx);
     if (route === 'me') return await me(ctx);
+    if (route === 'health' && request.method === 'GET') return await health(ctx);
     if (route === 'logout' && request.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': clearCookie() });
     if (route.startsWith('admin/')) return await admin(ctx, route);
     return json({ error: 'not-found' }, 404);
