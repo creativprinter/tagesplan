@@ -1,4 +1,5 @@
 import { sessionStatus } from './_lib/core.js';
+import { APP_HTML, GATE_HTML } from './_lib/pages.js';
 
 const page = (text, isApp) =>
   new Response(text, {
@@ -31,8 +32,7 @@ export async function onRequest({ request, env, next }) {
     } catch (e) {
       allowed = false;
     }
-    const asset = await env.ASSETS.fetch(new Request(new URL(allowed ? '/private/app.txt' : '/private/gate.txt', url)));
-    return page(await asset.text(), allowed);
+    return page(allowed ? APP_HTML : GATE_HTML, allowed);
   }
 
   if (path === '/admin' || path === '/admin.html') {

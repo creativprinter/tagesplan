@@ -1,4 +1,4 @@
-import { json, randomHex, sha256, isAdmin, getDb, makeCookie, clearCookie, sessionStatus, sessionFrom } from '../_lib/core.js';
+import { json, randomHex, sha256, ipHash, isAdmin, getDb, makeCookie, clearCookie, sessionStatus } from '../_lib/core.js';
 
 const MAX_DOC = 200000;
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,120}\.[^\s@]{2,}$/;
@@ -36,7 +36,7 @@ async function requestAccess(ctx) {
 
   const db = await getDb(env);
   const now = Date.now();
-  const ip = await sha256('ip:' + (request.headers.get('cf-connecting-ip') || ''));
+  const ip = await ipHash(env, request.headers.get('cf-connecting-ip') || '');
   const recent = await db.prepare('SELECT COUNT(*) AS n FROM requests WHERE ip = ? AND created > ?').bind(ip, now - 3600000).first();
   const pending = await db.prepare("SELECT COUNT(*) AS n FROM requests WHERE status = 'pending'").first();
   if (recent.n >= 5 || pending.n >= 200) return json({ error: 'rate' }, 429);
@@ -159,7 +159,7 @@ async function admin(ctx, route) {
     const id = body && String(body.id || '');
     const map = { approve: 'approved', deny: 'denied', revoke: 'revoked' };
     if (!/^[0-9a-f]{32}$/.test(id) || !map[body.action]) return json({ error: 'bad-request' }, 400);
-    await db.prepare('UPDATE requests SET status = ?, decided = ? WHERE id = ?').bind(map[body.action], Date.now(), id).run();
+    await db.prepare("UPDATE requests SET status = ?, decided = ?, ip = '' WHERE id = ?").bind(map[body.action], Date.now(), id).run();
     return json({ ok: true });
   }
 
