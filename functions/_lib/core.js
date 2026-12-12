@@ -24,11 +24,6 @@ async function hmac(key, text) {
   return toHex(await crypto.subtle.sign('HMAC', k, enc.encode(text)));
 }
 
-// Keyed hash of the visitor address: only good for the short rate limit, useless without SECRET.
-export async function ipHash(env, ip) {
-  return hmac(String(env.SECRET), 'ip-v1:' + ip);
-}
-
 export function normKey(s) {
   return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -54,7 +49,6 @@ export async function getDb(env) {
       db.prepare('CREATE INDEX IF NOT EXISTS idx_requests_poll ON requests(poll)'),
       db.prepare('CREATE INDEX IF NOT EXISTS idx_requests_email ON requests(email)'),
       db.prepare('CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)'),
-      db.prepare("UPDATE requests SET ip = '' WHERE status != 'pending' AND ip != ''"),
     ]);
     ready = true;
   }
