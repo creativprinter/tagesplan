@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Baraka-Plan Verwaltung</title>
 <style>
-:root { --bg:#0f0f0e; --card:#1a1918; --text:#f0ece6; --sub:#7a756e; --accent:#4ade80; --border:#2a2826; --danger:#ef4444; }
+:root { --bg:#0f0f0e; --card:#1a1918; --text:#f0ece6; --sub:#9a948b; --accent:#4ade80; --border:#2a2826; --danger:#ef4444; }
 * { box-sizing: border-box; margin: 0; }
 body { min-height: 100vh; padding: 20px 16px 48px; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
 main { max-width: 560px; margin: 0 auto; }
@@ -42,7 +42,7 @@ a { color: var(--accent); }
 
   <div id="login" class="box" style="margin-top:18px">
     <div class="sub">Gib deinen Verwaltungsschlüssel ein. Er wird nur auf diesem Gerät gemerkt.</div>
-    <input id="key" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Schlüssel">
+    <input id="key" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Schlüssel" aria-label="Schlüssel">
     <div class="acts"><button class="go" id="login-btn" type="button">Anmelden</button></div>
     <div class="err" id="login-err"></div>
   </div>
@@ -60,8 +60,8 @@ a { color: var(--accent); }
     <h2>Dieses Gerät freischalten</h2>
     <div class="box">
       <div class="sub">Damit schaltest du dich selbst frei, ohne eine Anfrage zu stellen.</div>
-      <input id="self-name" type="text" placeholder="Dein Name" autocomplete="name">
-      <input id="self-email" type="email" placeholder="Deine E-Mail" autocomplete="email" autocapitalize="none">
+      <input id="self-name" type="text" placeholder="Dein Name" aria-label="Dein Name" autocomplete="name">
+      <input id="self-email" type="email" placeholder="Deine E-Mail" aria-label="Deine E-Mail" autocomplete="email" autocapitalize="none">
       <div class="acts"><button class="go" id="self-btn" type="button">Freischalten</button></div>
       <div class="err" id="self-err"></div>
       <div class="ok" id="self-ok" hidden>Fertig. <a href="/">App öffnen</a></div>
