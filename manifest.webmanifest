@@ -1,6 +1,6 @@
 {
-  "name": "Tagesplan",
-  "short_name": "Tagesplan",
+  "name": "Baraka-Plan",
+  "short_name": "Baraka-Plan",
   "description": "Dein täglicher Planer mit Gebetszeiten, Adhkar und Aufgaben",
   "start_url": "/",
   "scope": "/",

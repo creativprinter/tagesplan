@@ -20,7 +20,7 @@ function notify(ctx, text) {
     fetch('https://ntfy.sh/' + topic, {
       method: 'POST',
       body: text,
-      headers: { Title: 'Tagesplan - neue Anfrage', Click: new URL(ctx.request.url).origin + '/admin', Priority: 'high', Tags: 'bell' },
+      headers: { Title: 'Baraka-Plan - neue Anfrage', Click: new URL(ctx.request.url).origin + '/admin', Priority: 'high', Tags: 'bell' },
     }).catch(() => {})
   );
 }
