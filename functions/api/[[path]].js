@@ -81,9 +81,19 @@ async function data(ctx) {
     const body = await readJson(request, MAX_DOC);
     const doc = body && body.data;
     if (!doc || typeof doc !== 'object' || !Array.isArray(doc.tasks) || doc.tasks.length > 2000) return json({ error: 'bad-request' }, 400);
+    const base = body.base;
+    if (Number.isSafeInteger(base) && base >= 0) {
+      // the client says which version it read; if the account changed since then, it has to merge again
+      const next = Math.max(Date.now(), base + 1);
+      const saved = base === 0
+        ? await db.prepare('INSERT INTO users (email, data, updated) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING RETURNING updated').bind(session.email, JSON.stringify(doc), next).first()
+        : await db.prepare('UPDATE users SET data = ?, updated = ? WHERE email = ? AND updated = ? RETURNING updated').bind(JSON.stringify(doc), next, session.email, base).first();
+      if (!saved) return json({ error: 'conflict' }, 409);
+      return json({ updated: next });
+    }
     const updated = Date.now();
     await db
-      .prepare('INSERT INTO users (email, data, updated) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET data = excluded.data, updated = excluded.updated')
+      .prepare('INSERT INTO users (email, data, updated) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET data = excluded.data, updated = MAX(excluded.updated, users.updated + 1)')
       .bind(session.email, JSON.stringify(doc), updated)
       .run();
     return json({ updated });
