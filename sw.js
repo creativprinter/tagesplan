@@ -6,8 +6,13 @@ self.addEventListener('activate', event => event.waitUntil(self.clients.claim())
 
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET' || req.mode !== 'navigate') return;
+  if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin === self.location.origin && url.pathname.startsWith('/fonts/')) {
+    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(req)) || fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; })));
+    return;
+  }
+  if (req.mode !== 'navigate') return;
   if (url.origin !== self.location.origin || (url.pathname !== '/' && url.pathname !== '/index.html')) return;
   event.respondWith((async () => {
     try {

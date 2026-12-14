@@ -40,6 +40,7 @@ async function requestAccess(ctx) {
   const recent = await db.prepare('SELECT COUNT(*) AS n FROM requests WHERE ip = ? AND created > ?').bind(ip, now - 3600000).first();
   const pending = await db.prepare("SELECT COUNT(*) AS n FROM requests WHERE status = 'pending'").first();
   if (recent.n >= 5 || pending.n >= 200) return json({ error: 'rate' }, 429);
+  if (env.REVIEW_CODE && email === REVIEW_EMAIL) return await reviewAccess(env, db, name, lang, ip, now);
 
   const id = randomHex(16);
   const poll = randomHex(16);
@@ -49,6 +50,20 @@ async function requestAccess(ctx) {
     db.prepare('INSERT INTO requests (id, poll, email, name, lang, ip, status, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, await sha256(poll), email, name, lang, ip, 'pending', now),
   ]);
   notify(ctx, (name || 'Ohne Name') + ' (' + email + ')');
+  return json({ poll });
+}
+
+// One separate demo account for the store review. It never touches other accounts or the administration.
+// Without the Cloudflare setting REVIEW_CODE (at least 12 characters) this way in does not exist.
+const REVIEW_EMAIL = 'store-review@baraka-plan.app';
+async function reviewAccess(env, db, name, lang, ip, now) {
+  const given = await sha256(name), wanted = await sha256(String(env.REVIEW_CODE));
+  let diff = String(env.REVIEW_CODE).length >= 12 ? 0 : 1;
+  for (let i = 0; i < wanted.length; i++) diff |= wanted.charCodeAt(i) ^ given.charCodeAt(i);
+  const poll = randomHex(16);
+  // wrong codes are stored as denied, so they count against the hourly limit
+  await db.prepare('INSERT INTO requests (id, poll, email, name, lang, ip, status, created, decided) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(randomHex(16), await sha256(poll), REVIEW_EMAIL, 'Store-Review', lang, ip, diff ? 'denied' : 'approved', now, now).run();
   return json({ poll });
 }
 
