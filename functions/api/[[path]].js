@@ -91,12 +91,12 @@ async function data(ctx) {
       if (!saved) return json({ error: 'conflict' }, 409);
       return json({ updated: next });
     }
-    const updated = Date.now();
-    await db
-      .prepare('INSERT INTO users (email, data, updated) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET data = excluded.data, updated = MAX(excluded.updated, users.updated + 1)')
-      .bind(session.email, JSON.stringify(doc), updated)
-      .run();
-    return json({ updated });
+    // answer with the stamp that was really stored (it may be one above the clock)
+    const row = await db
+      .prepare('INSERT INTO users (email, data, updated) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET data = excluded.data, updated = MAX(excluded.updated, users.updated + 1) RETURNING updated')
+      .bind(session.email, JSON.stringify(doc), Date.now())
+      .first();
+    return json({ updated: row.updated });
   }
 
   return json({ error: 'method' }, 405);
