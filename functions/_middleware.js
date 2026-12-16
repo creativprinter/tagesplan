@@ -1,9 +1,11 @@
 import { sessionStatus } from './_lib/core.js';
 import { APP_HTML, GATE_HTML } from './_lib/pages.js';
 
+const release = APP_HTML.match(/APP_VERSION\s*=\s*'(\d+v\d+)'/)?.[1];
 const page = (text, isApp) =>
   new Response(text, {
     headers: {
+      ...(isApp && release ? { 'x-tp-version': release } : {}),
       'x-tp-app': isApp ? '1' : '0',
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
