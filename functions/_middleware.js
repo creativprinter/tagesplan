@@ -21,6 +21,8 @@ export async function onRequest({ request, env, next }) {
 
   if (path.startsWith('/api/')) return next();
   if (path === '/private' || path.startsWith('/private/')) return new Response('Not found', { status: 404 });
+  // removed page: answer here, otherwise an old copy could still come from the edge cache
+  if (/^\/peptid-projekt(\.html|\/)?$/.test(path)) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
 
   if (['/', '/index.html', '/app', '/app.html'].includes(path)) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405 });
