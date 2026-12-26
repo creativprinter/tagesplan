@@ -31,7 +31,7 @@ async function requestAccess(ctx) {
   if (!body) return json({ error: 'bad-request' }, 400);
   const email = String(body.email || '').trim().toLowerCase();
   const name = String(body.name || '').trim().slice(0, 60);
-  const lang = ['de', 'ar', 'ru'].includes(body.lang) ? body.lang : 'de';
+  const lang = ['de', 'en', 'ar', 'ru'].includes(body.lang) ? body.lang : 'de';
   if (email.length > 150 || !EMAIL.test(email)) return json({ error: 'email' }, 400);
 
   const db = await getDb(env);
